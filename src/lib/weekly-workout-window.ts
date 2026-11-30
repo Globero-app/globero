@@ -3,7 +3,7 @@ import { z } from "zod";
 export const weeklyWorkoutParams = z.object({
   force: z.enum(["0", "1"]).default("0"),
   userId: z.string().uuid().optional(),
-  limit: z.coerce.number().int().min(1).max(100).default(3),
+  limit: z.coerce.number().int().min(1).max(100).default(100),
 });
 
 /** An existing session covers its date, not the entire week. */

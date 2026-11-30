@@ -3,7 +3,7 @@ import { missingWeeklyDates, weeklyWorkoutParams, weeklyWorkoutWindow } from "@/
 import { getNextActiveCompetition } from "@/lib/competition-target";
 
 /**
- * Cron semanal (viernes 21:00–lunes 14:00 Europa/Madrid). Genera los entrenamientos mixtos
+ * Cron semanal (viernes 22:00–lunes 14:00 Europa/Madrid). Genera los entrenamientos mixtos
  * de la semana siguiente para cada usuario con generación automática activada,
  * según sus días de entreno, su día de tirada larga y su progreso previo.
  *
@@ -42,11 +42,14 @@ export const Route = createFileRoute("/api/public/hooks/weekly-workouts")({
         }
 
         const results: any[] = [];
+        // Comparte la misma carga del módulo entre trabajadores concurrentes.
+        let nutritionModule: Promise<typeof import("@/lib/nutrition-gen.server")> | undefined;
+        let intervalsModule: Promise<typeof import("@/lib/intervals.server")> | undefined;
+        let summaryModule: Promise<typeof import("@/lib/weekly-summary.server")> | undefined;
         let processed = 0;
-        for (const u of users ?? []) {
-          if (processed >= limit) break;
+        const processUser = async (u: NonNullable<typeof users>[number]) => {
           const days = ((u as any).weekly_training_days ?? []).map((d: any) => Number(d)).filter((d: number) => d >= 0 && d <= 6);
-          if (!days.length) continue;
+          if (!days.length) return;
 
           try {
             // Conserva fechas existentes; una sola sesión no cubre toda la semana.
@@ -65,8 +68,10 @@ export const Route = createFileRoute("/api/public/hooks/weekly-workouts")({
                 competition?.date > madrid ? competition.date : null);
               if (!missing.length) {
                 results.push({ user: u.id, skipped: true, reason: "workouts_exist" });
-                continue;
+                return;
               }
+            // Reserva síncrona tras las consultas: otros usuarios pueden haber agotado el límite.
+            if (processed >= limit) return;
             processed++;
             const inserted = await generateWorkoutsCore(supabaseAdmin, u.id, {
               bike_type: (u as any).weekly_bike_type ?? "carretera",
@@ -84,7 +89,8 @@ export const Route = createFileRoute("/api/public/hooks/weekly-workouts")({
             // Plan nutricional de la semana siguiente
             if ((u as any).nutrition_plan_enabled) {
               try {
-                const { generateWeeklyNutritionCore } = await import("@/lib/nutrition-gen.server");
+                nutritionModule ??= import("@/lib/nutrition-gen.server");
+                const { generateWeeklyNutritionCore } = await nutritionModule;
                 await generateWeeklyNutritionCore(supabaseAdmin, u.id, {
                   goal: (u as any).nutrition_goal ?? "mantenimiento",
                   week_start: mondayISO,
@@ -94,7 +100,8 @@ export const Route = createFileRoute("/api/public/hooks/weekly-workouts")({
 
             // Subida automática a Intervals.icu si está conectado
             let synced = 0;
-            const { syncWorkoutEvent } = await import("@/lib/intervals.server");
+            intervalsModule ??= import("@/lib/intervals.server");
+            const { syncWorkoutEvent } = await intervalsModule;
             for (const w of inserted ?? []) {
               try {
                 if (await syncWorkoutEvent(supabaseAdmin, u.id, w)) synced++;
@@ -109,7 +116,8 @@ export const Route = createFileRoute("/api/public/hooks/weekly-workouts")({
             // Resumen semanal: cumplimiento + objetivos de la semana siguiente
             let summary = false;
             try {
-              const { sendWeeklySummary } = await import("@/lib/weekly-summary.server");
+              summaryModule ??= import("@/lib/weekly-summary.server");
+              const { sendWeeklySummary } = await summaryModule;
               summary = await sendWeeklySummary(supabaseAdmin, u.id);
             } catch (e) { console.error("weekly-summary", e); }
 
@@ -117,11 +125,21 @@ export const Route = createFileRoute("/api/public/hooks/weekly-workouts")({
           } catch (e: any) {
             results.push({ user: u.id, error: e?.message ?? "error" });
           }
-        }
+        };
+        let cursor = 0;
+        // Tres trabajadores mantienen el orden entrenamiento → nutrición por usuario.
+        await Promise.all(Array.from({ length: Math.min(3, limit, users?.length ?? 0) }, async () => {
+          while (processed < limit) {
+            const u = users?.[cursor++];
+            if (!u) return;
+            await processUser(u);
+          }
+        }));
 
         // Resumen semanal también para quienes no tienen generación automática
         try {
-          const { sendWeeklySummary } = await import("@/lib/weekly-summary.server");
+          summaryModule ??= import("@/lib/weekly-summary.server");
+          const { sendWeeklySummary } = await summaryModule;
           let restQuery = supabaseAdmin
             .from("profiles")
             .select("id")

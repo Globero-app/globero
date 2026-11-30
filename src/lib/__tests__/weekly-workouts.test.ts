@@ -57,6 +57,7 @@ beforeEach(() => {
   vi.setSystemTime(new Date("2026-11-09T08:00:00Z"));
   mocks.auth.mockResolvedValue(true);
   mocks.generate.mockResolvedValue([{ id: "generated" }]);
+  mocks.nutrition.mockReset().mockResolvedValue(undefined);
   mocks.summary.mockResolvedValue(true);
   mocks.sync.mockResolvedValue(true);
   mocks.profiles = [1, 2, 3, 4].map((n) => ({
@@ -86,8 +87,8 @@ describe("Madrid weekly window", () => {
     expect(window.untilSunday).toBe("2026-11-15");
     expect(window.from.toISOString()).toBe("2026-11-08T12:00:00.000Z");
   });
-  it("defaults to three and validates query parameters", () => {
-    expect(weeklyWorkoutParams.parse({}).limit).toBe(3);
+  it("defaults to 100 and validates query parameters", () => {
+    expect(weeklyWorkoutParams.parse({}).limit).toBe(100);
     expect(weeklyWorkoutParams.parse({ limit: "2", userId: id(1) }).limit).toBe(2);
     expect(weeklyWorkoutParams.safeParse({ limit: "0" }).success).toBe(false);
     expect(weeklyWorkoutParams.safeParse({ userId: "invalid" }).success).toBe(false);
@@ -112,8 +113,8 @@ describe("weekly cron", () => {
     expect((await run("?force=1")).status).toBe(401);
     expect(mocks.generate).not.toHaveBeenCalled();
   });
-  it("limits generation to three, ignores stale last-generated timestamps and aligns nutrition", async () => {
-    const response = await (await run()).json();
+  it("honors an explicit limit of three, ignores stale last-generated timestamps and aligns nutrition", async () => {
+    const response = await (await run("?limit=3")).json();
     expect(response.processed).toBe(3);
     expect(mocks.generate).toHaveBeenCalledTimes(3);
     expect(response.window).toEqual({ mondayISO: "2026-11-09", untilSunday: "2026-11-15" });
@@ -121,6 +122,33 @@ describe("weekly cron", () => {
     expect(mocks.nutrition.mock.calls[0]?.[2].week_start).toBe("2026-11-09");
     expect(mocks.summary).toHaveBeenCalledTimes(3);
     expect(mocks.queries.filter((q) => q.update)).toHaveLength(3);
+  });
+  it("processes 100 users by default without exceeding three concurrent user pipelines", async () => {
+    const template = mocks.profiles[0];
+    if (!template) throw new Error("Missing profile fixture");
+    mocks.profiles = Array.from({ length: 105 }, (_, n) => ({ ...template, id: id(n + 1) }));
+    let active = 0;
+    let peak = 0;
+    const generated = new Set<string>();
+    mocks.generate.mockImplementation(async (_db, user: string) => {
+      active++;
+      peak = Math.max(peak, active);
+      await Promise.resolve();
+      generated.add(user);
+      return [{ id: "generated" }];
+    });
+    mocks.nutrition.mockImplementation(async (_db, user: string) => {
+      expect(generated.has(user)).toBe(true);
+      await Promise.resolve();
+    });
+    mocks.summary.mockImplementation(async () => { active--; return true; });
+    const response = await (await run()).json();
+    expect(response.processed).toBe(100);
+    expect(mocks.generate).toHaveBeenCalledTimes(100);
+    expect(mocks.nutrition).toHaveBeenCalledTimes(100);
+    expect(new Set(mocks.generate.mock.calls.map((c) => c[1])).size).toBe(100);
+    expect(peak).toBe(3);
+    expect(active).toBe(0);
   });
   it("skips existing scheduled workouts without consuming a generation slot", async () => {
     mocks.existing.add(id(1));
