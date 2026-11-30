@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { weeklyWorkoutParams, weeklyWorkoutWindow } from "../weekly-workout-window";
+import { isTransientWeeklyError, weeklyWorkoutParams, weeklyWorkoutWindow } from "../weekly-workout-window";
 
 const mocks = vi.hoisted(() => ({
   auth: vi.fn(), generate: vi.fn(), nutrition: vi.fn(), sync: vi.fn(), summary: vi.fn(),
@@ -50,6 +50,16 @@ const run = (query = "") => {
   if (typeof handler !== "function") throw new Error("POST handler missing");
   return handler({ request: new Request(`http://localhost/api/public/hooks/weekly-workouts${query}`, { method: "POST" }) } as Parameters<typeof handler>[0]) as Promise<Response>;
 };
+/** Advances the fake clock through retry waits until the request ends. */
+const runWithRetries = async (query = "") => {
+  let done = false;
+  const response = run(query).finally(() => { done = true; });
+  while (!done) await vi.advanceTimersByTimeAsync(1000);
+  return (await response).json();
+};
+const updatedUsers = () => mocks.queries.filter((q) => q.update).map((q) => q.filters.find(([k]: [string, unknown]) => k === "id")?.[1]);
+const monday = (status = "pending") => ({ id: "2026-11-09", status, plan: { scheduled_date: "2026-11-09" } });
+const transient = () => new Error("AI 503: upstream unavailable");
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -188,5 +198,119 @@ describe("weekly cron", () => {
     expect(response.processed).toBe(2);
     expect(response.results[0].error).toBe("failed");
     expect(mocks.queries.filter((q) => q.update)).toHaveLength(1);
+  });
+});
+
+describe("acceptance: user isolation", () => {
+  it("keeps processing the queue when one user throws an unhandled error", async () => {
+    mocks.profiles[0].weekly_training_days = 5; // malformed profile: not a list
+    const response = await runWithRetries();
+    expect(response.ok).toBe(true);
+    expect(response.results[0]).toMatchObject({ user: id(1), error: expect.any(String) });
+    expect(mocks.generate.mock.calls.map((c) => c[1])).toEqual([id(2), id(3), id(4)]);
+    expect(updatedUsers()).toEqual([id(2), id(3), id(4)]);
+  });
+  it("keeps generated workouts and other users when nutrition fails", async () => {
+    mocks.nutrition.mockRejectedValueOnce(new Error("nutrition down"));
+    const response = await runWithRetries("?limit=2");
+    expect(response.results[0]).toMatchObject({ user: id(1), created: 1, nutrition_error: "nutrition down" });
+    expect(response.results[0].error).toBeUndefined();
+    expect(response.results[1]).toMatchObject({ user: id(2), created: 1 });
+    expect(mocks.generate).toHaveBeenCalledTimes(2);
+    expect(updatedUsers()).toEqual([id(1), id(2)]);
+  });
+  it("keeps generated workouts and other users when Intervals.icu sync fails", async () => {
+    mocks.sync.mockRejectedValueOnce(new Error("intervals down"));
+    const response = await runWithRetries("?limit=2");
+    expect(response.results[0]).toMatchObject({ user: id(1), created: 1, intervals_synced: 0 });
+    expect(response.results[0].error).toBeUndefined();
+    expect(response.results[1]).toMatchObject({ user: id(2), created: 1, intervals_synced: 1 });
+    expect(mocks.generate).toHaveBeenCalledTimes(2);
+    expect(mocks.nutrition).toHaveBeenCalledTimes(2);
+    expect(updatedUsers()).toEqual([id(1), id(2)]);
+  });
+});
+
+describe("acceptance: transient retries", () => {
+  it.each([
+    [new Error("AI 503: upstream unavailable"), true],
+    [new Error("Demasiadas peticiones a la IA. Espera unos segundos."), true],
+    [new TypeError("fetch failed"), true],
+    [Object.assign(new Error("x"), { status: 502 }), true],
+    [new Error("AI 400: invalid request"), false],
+    [new Error("Perfil no encontrado"), false],
+    [new Error("Sin créditos de IA disponibles."), false],
+  ])("classifies %s as transient=%s", (error, expected) => {
+    expect(isTransientWeeklyError(error)).toBe(expected);
+  });
+  it("succeeds on the third attempt after two transient failures", async () => {
+    mocks.generate.mockRejectedValueOnce(transient()).mockRejectedValueOnce(transient());
+    const response = await runWithRetries("?limit=1");
+    expect(mocks.generate).toHaveBeenCalledTimes(3);
+    expect(response.processed).toBe(1);
+    expect(response.results[0]).toMatchObject({ user: id(1), created: 1 });
+    expect(updatedUsers()).toEqual([id(1)]);
+  });
+  it("marks the user failed after the initial attempt plus two retries", async () => {
+    mocks.generate.mockImplementation(async (_db, user: string) => {
+      if (user === id(1)) throw transient();
+      return [{ id: "generated" }];
+    });
+    const response = await runWithRetries("?limit=2");
+    expect(mocks.generate.mock.calls.filter((c) => c[1] === id(1))).toHaveLength(3);
+    expect(response.results.find((r: any) => r.user === id(1)).error).toContain("AI 503");
+    expect(response.results.find((r: any) => r.user === id(2))).toMatchObject({ created: 1 });
+    expect(mocks.nutrition.mock.calls.map((c) => c[1])).toEqual([id(2)]);
+    expect(updatedUsers()).toEqual([id(2)]);
+  });
+  it("does not retry a non-transient failure", async () => {
+    mocks.generate.mockRejectedValueOnce(new Error("Perfil no encontrado"));
+    const response = await runWithRetries("?limit=1");
+    expect(mocks.generate).toHaveBeenCalledTimes(1);
+    expect(response.results[0].error).toBe("Perfil no encontrado");
+    expect(updatedUsers()).toEqual([]);
+  });
+});
+
+describe("acceptance: recovery without duplicates", () => {
+  it("generates only the missing configured dates when a user is processed again", async () => {
+    mocks.generate.mockRejectedValue(transient());
+    await runWithRetries("?limit=1");
+    expect(updatedUsers()).toEqual([]);
+
+    // Second run: Monday survived the previous cycle.
+    mocks.generate.mockReset().mockResolvedValue([{ id: "generated" }]);
+    mocks.partial.set(id(1), [monday()]);
+    const response = await runWithRetries("?limit=1");
+    expect(mocks.generate).toHaveBeenCalledTimes(1);
+    expect(mocks.generate.mock.calls[0]?.[2]).toMatchObject({ max_count: 2, excluded_dates: ["2026-11-09"], training_days: [1, 3, 5] });
+    expect(response.results[0]).toMatchObject({ user: id(1), created: 1 });
+    expect(updatedUsers()).toEqual([id(1)]);
+  });
+  it("a retry never asks again for a date saved by the failed attempt, even when forced", async () => {
+    mocks.generate.mockImplementationOnce(async () => {
+      mocks.partial.set(id(1), [monday()]);
+      throw transient();
+    });
+    await runWithRetries(`?userId=${id(1)}`);
+    expect(mocks.generate).toHaveBeenCalledTimes(2);
+    expect(mocks.generate.mock.calls[0]?.[2]).toMatchObject({ max_count: 3, excluded_dates: [] });
+    expect(mocks.generate.mock.calls[1]?.[2]).toMatchObject({ max_count: 2, excluded_dates: ["2026-11-09"] });
+    expect(updatedUsers()).toEqual([id(1)]);
+  });
+  it("does not regenerate or re-mark a user whose week is already complete", async () => {
+    mocks.existing.add(id(1));
+    const response = await runWithRetries("?limit=1");
+    expect(response.results[0]).toMatchObject({ user: id(1), skipped: true, reason: "workouts_exist" });
+    expect(mocks.generate.mock.calls.map((c) => c[1])).toEqual([id(2)]);
+    expect(updatedUsers()).toEqual([id(2)]);
+  });
+  it("leaves weekly_last_generated_at untouched when the cycle fails", async () => {
+    mocks.generate.mockRejectedValue(transient());
+    const response = await runWithRetries("?limit=1");
+    expect(response.results[0].error).toContain("AI 503");
+    expect(updatedUsers()).toEqual([]);
+    expect(mocks.nutrition).not.toHaveBeenCalled();
+    expect(mocks.summary.mock.calls.map((c) => c[1])).not.toContain(id(1));
   });
 });

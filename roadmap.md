@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Cron semanal: aislamiento por usuario, hasta dos reintentos ante fallos transitorios y recuperación sin duplicados como pruebas de aceptación; nutrición/Intervals fallidos conservan los entrenamientos. Sin ejecutar generación real.
+
 - [x] Cron semanal con tres trabajadores y límite predeterminado de 100; 37 pruebas verifican concurrencia, límite, orden entrenamiento→nutrición y conservación de sesiones. Sin ejecutar generación real ni cambiar la programación.
 
 - [x] Exterior conserva rangos; rodillo usa objetivos fijos en tarjeta, generación, conversión y envío a Intervals/Wahoo/Garmin. FIT corregido (campos de deporte/pasos, duración abierta y potencia absoluta con offset 1000); 28 pruebas y lector oficial Garmin verifican integridad y objetivo ERG.

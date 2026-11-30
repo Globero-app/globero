@@ -1,4 +1,17 @@
 import { z } from "zod";
+import { IncompleteAIResponseError } from "./ai-response";
+
+/** Waits before the second and third generation attempt of one user. */
+export const WEEKLY_RETRY_DELAYS_MS = [2000, 5000];
+
+/** Rate limits, 5xx, network drops and truncated AI output may succeed on a new attempt. */
+export function isTransientWeeklyError(error: unknown): boolean {
+  if (error instanceof IncompleteAIResponseError) return true;
+  const status = Number((error as { status?: unknown } | null)?.status);
+  if (status === 408 || status === 429 || (status >= 500 && status <= 599)) return true;
+  const message = error instanceof Error ? error.message : String((error as { message?: unknown } | null)?.message ?? "");
+  return /\bAI (408|429|5\d\d)\b|Demasiadas peticiones|fetch failed|network|timeout|timed out|ECONNRESET|ETIMEDOUT|socket hang up|temporarily unavailable/i.test(message);
+}
 
 export const weeklyWorkoutParams = z.object({
   force: z.enum(["0", "1"]).default("0"),

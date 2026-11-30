@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { missingWeeklyDates, weeklyWorkoutParams, weeklyWorkoutWindow } from "@/lib/weekly-workout-window";
+import { WEEKLY_RETRY_DELAYS_MS, isTransientWeeklyError, missingWeeklyDates, weeklyWorkoutParams, weeklyWorkoutWindow } from "@/lib/weekly-workout-window";
 import { getNextActiveCompetition } from "@/lib/competition-target";
 
 /**
@@ -48,11 +48,16 @@ export const Route = createFileRoute("/api/public/hooks/weekly-workouts")({
         let summaryModule: Promise<typeof import("@/lib/weekly-summary.server")> | undefined;
         let processed = 0;
         const processUser = async (u: NonNullable<typeof users>[number]) => {
-          const days = ((u as any).weekly_training_days ?? []).map((d: any) => Number(d)).filter((d: number) => d >= 0 && d <= 6);
-          if (!days.length) return;
-
           try {
-            // Conserva fechas existentes; una sola sesión no cubre toda la semana.
+            const days = ((u as any).weekly_training_days ?? []).map((d: any) => Number(d)).filter((d: number) => d >= 0 && d <= 6);
+            if (!days.length) return;
+            const competition = await getNextActiveCompetition(supabaseAdmin, u.id, madrid);
+            let reserved = false;
+            let known: Set<string> | undefined;
+            const inserted: any[] = [];
+            // Cada intento relee el calendario: solo se piden las fechas que siguen vacantes.
+            for (let attempt = 0; ; attempt++) {
+              // Conserva fechas existentes; una sola sesión no cubre toda la semana.
               const { data: existing, error: existingError } = await supabaseAdmin
                 .from("workouts")
                 .select("id,status,plan")
@@ -60,33 +65,49 @@ export const Route = createFileRoute("/api/public/hooks/weekly-workouts")({
                 .gte("plan->>scheduled_date", mondayISO)
                 .lte("plan->>scheduled_date", untilSunday);
               if (existingError) throw existingError;
+              // Lo que guardó un intento fallido nunca se vuelve a pedir ni se reemplaza.
+              const saved = known;
+              known ??= new Set((existing ?? []).map((w) => String(w.id)));
               const excludedDates = (existing ?? [])
-                .filter((w) => !force || w.status !== "pending")
+                .filter((w) => (saved && !saved.has(String(w.id))) || !force || w.status !== "pending")
                 .map((w) => String((w.plan as any)?.scheduled_date ?? ""));
-              const competition = await getNextActiveCompetition(supabaseAdmin, u.id, madrid);
               const missing = missingWeeklyDates(days, mondayISO, untilSunday, excludedDates,
                 competition?.date > madrid ? competition.date : null);
               if (!missing.length) {
+                if (reserved) break;
                 results.push({ user: u.id, skipped: true, reason: "workouts_exist" });
                 return;
               }
-            // Reserva síncrona tras las consultas: otros usuarios pueden haber agotado el límite.
-            if (processed >= limit) return;
-            processed++;
-            const inserted = await generateWorkoutsCore(supabaseAdmin, u.id, {
-              bike_type: (u as any).weekly_bike_type ?? "carretera",
-              duration_minutes: (u as any).weekly_duration_minutes ?? 60,
-              target_basis: (u as any).weekly_target_basis === "hr" ? "hr" : "power",
-              training_days: days,
-              long_ride_day: (u as any).weekly_long_ride_day ?? null,
-              max_count: missing.length,
-              excluded_dates: excludedDates,
-              from,
-              until: untilSunday,
-              nutrition_goal: (u as any).nutrition_plan_enabled ? ((u as any).nutrition_goal ?? "mantenimiento") : null,
-            });
+              if (!reserved) {
+                // Reserva síncrona tras las consultas: otros usuarios pueden haber agotado el límite.
+                if (processed >= limit) return;
+                processed++;
+                reserved = true;
+              }
+              try {
+                inserted.push(...((await generateWorkoutsCore(supabaseAdmin, u.id, {
+                  bike_type: (u as any).weekly_bike_type ?? "carretera",
+                  duration_minutes: (u as any).weekly_duration_minutes ?? 60,
+                  target_basis: (u as any).weekly_target_basis === "hr" ? "hr" : "power",
+                  training_days: days,
+                  long_ride_day: (u as any).weekly_long_ride_day ?? null,
+                  max_count: missing.length,
+                  excluded_dates: excludedDates,
+                  from,
+                  until: untilSunday,
+                  nutrition_goal: (u as any).nutrition_plan_enabled ? ((u as any).nutrition_goal ?? "mantenimiento") : null,
+                })) ?? []));
+                break;
+              } catch (e) {
+                const wait = WEEKLY_RETRY_DELAYS_MS[attempt];
+                if (wait === undefined || !isTransientWeeklyError(e)) throw e;
+                console.warn(`weekly-workouts ${u.id}: intento ${attempt + 1} fallido, reintento en ${wait}ms`);
+                await new Promise((resolve) => setTimeout(resolve, wait));
+              }
+            }
 
             // Plan nutricional de la semana siguiente
+            let nutritionError: string | undefined;
             if ((u as any).nutrition_plan_enabled) {
               try {
                 nutritionModule ??= import("@/lib/nutrition-gen.server");
@@ -95,19 +116,22 @@ export const Route = createFileRoute("/api/public/hooks/weekly-workouts")({
                   goal: (u as any).nutrition_goal ?? "mantenimiento",
                   week_start: mondayISO,
                 });
-              } catch (e) { console.error("weekly-nutrition", e); }
+              } catch (e: any) { nutritionError = e?.message ?? "error"; console.error("weekly-nutrition", e); }
             }
 
             // Subida automática a Intervals.icu si está conectado
             let synced = 0;
-            intervalsModule ??= import("@/lib/intervals.server");
-            const { syncWorkoutEvent } = await intervalsModule;
-            for (const w of inserted ?? []) {
-              try {
-                if (await syncWorkoutEvent(supabaseAdmin, u.id, w)) synced++;
-              } catch { /* ignora errores por entrenamiento */ }
-            }
+            try {
+              intervalsModule ??= import("@/lib/intervals.server");
+              const { syncWorkoutEvent } = await intervalsModule;
+              for (const w of inserted) {
+                try {
+                  if (await syncWorkoutEvent(supabaseAdmin, u.id, w)) synced++;
+                } catch { /* ignora errores por entrenamiento */ }
+              }
+            } catch (e) { console.error("weekly-intervals", e); }
 
+            // Solo se marca el ciclo cuando la generación de entrenamientos terminó sin error.
             await supabaseAdmin
               .from("profiles")
               .update({ weekly_last_generated_at: new Date().toISOString() })
@@ -121,7 +145,7 @@ export const Route = createFileRoute("/api/public/hooks/weekly-workouts")({
               summary = await sendWeeklySummary(supabaseAdmin, u.id);
             } catch (e) { console.error("weekly-summary", e); }
 
-            results.push({ user: u.id, created: inserted?.length ?? 0, intervals_synced: synced, summary });
+            results.push({ user: u.id, created: inserted.length, intervals_synced: synced, summary, ...(nutritionError ? { nutrition_error: nutritionError } : {}) });
           } catch (e: any) {
             results.push({ user: u.id, error: e?.message ?? "error" });
           }

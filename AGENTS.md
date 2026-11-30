@@ -2,7 +2,7 @@
 
 - Share actual history across plans and advice; missed rides imply no fatigue.
 
-- Use the tested Madrid calendar for weekly dates; manual and automatic generation compare all expected dates with existing sessions and preserve covered dates. Bound attempts and retain summaries: one session never covers a week.
+- Use the tested Madrid calendar for weekly dates; generation fills only expected dates without sessions (one session never covers a week). The weekly cron isolates users, retries only transient generation errors twice re-reading the calendar, keeps workouts when nutrition/Intervals fail, and stamps last-generated only after success.
 
 - Resolve on-demand reports and workout feedback through a shared owner-scoped completed-workout resolver; match activities on the session's Madrid date, preserve stored feedback, and keep manual-session feedback separate from provider IDs. Explicit regeneration bypasses report reuse without deleting the previous report before success.
 
