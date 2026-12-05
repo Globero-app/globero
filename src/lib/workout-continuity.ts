@@ -46,16 +46,14 @@ export function summarizeWorkoutContinuity(rows: ContinuityWorkout[], firstDate:
     ultima_realizada: sessions.filter((s) => s.estado === "realizado").at(-1) ?? null };
 }
 
-/** Persist only verifiable generation-time references, never reconstruct them from later history. */
+/** Persist only verifiable generation-time references; unverifiable ones are dropped, never reconstructed. */
 export function validateContinuityReferences(
   references: { fecha: string; estado: string }[],
   history: ReturnType<typeof summarizeWorkoutContinuity>,
 ) {
-  return references.map((reference) => {
+  return references.flatMap((reference) => {
     const session = history.sesiones.find((s) => s.fecha === reference.fecha && s.estado === reference.estado);
-    if (!session || !["realizado", "omitido", "no_realizado"].includes(session.estado)) {
-      throw new Error("La explicación cita una sesión anterior no comprobada.");
-    }
-    return { fecha: session.fecha, estado: session.estado, titulo: session.titulo };
+    if (!session || !["realizado", "omitido", "no_realizado"].includes(session.estado)) return [];
+    return [{ fecha: session.fecha, estado: session.estado, titulo: session.titulo }];
   });
 }

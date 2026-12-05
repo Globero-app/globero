@@ -11,10 +11,16 @@ describe("cross-week actual training context", () => {
     expect(validateContinuityReferences([{ fecha: "2026-11-15", estado }], history))
       .toEqual([{ fecha: "2026-11-15", estado, titulo: "Tirada larga" }]);
   });
-  it("rejects invented sessions and completed claims for a missed ride", () => {
+  it("drops invented sessions and completed claims for a missed ride without failing the plan", () => {
     const history = summarizeWorkoutContinuity([{ ...sunday, status: "skipped" }], "2026-11-16", "2026-11-16");
-    expect(() => validateContinuityReferences([{ fecha: "2026-11-15", estado: "realizado" }], history)).toThrow();
-    expect(() => validateContinuityReferences([{ fecha: "2026-11-14", estado: "omitido" }], history)).toThrow();
+    expect(validateContinuityReferences([{ fecha: "2026-11-15", estado: "realizado" }], history)).toEqual([]);
+    expect(validateContinuityReferences([{ fecha: "2026-11-14", estado: "omitido" }], history)).toEqual([]);
+  });
+  it("drops a still-pending weekend session cited on Friday and keeps the verified ones", () => {
+    const rows = [{ ...sunday, status: "pending" }, { ...sunday, status: "completed", plan: { scheduled_date: "2026-11-12", title: "Series" } }];
+    const history = summarizeWorkoutContinuity(rows, "2026-11-16", "2026-11-13");
+    expect(validateContinuityReferences([{ fecha: "2026-11-15", estado: "sin_confirmar" }, { fecha: "2026-11-12", estado: "realizado" }], history))
+      .toEqual([{ fecha: "2026-11-12", estado: "realizado", titulo: "Series" }]);
   });
   it("allows empty references without inventing previous training", () => {
     expect(validateContinuityReferences([], summarizeWorkoutContinuity([], "2026-11-16", "2026-11-16"))).toEqual([]);

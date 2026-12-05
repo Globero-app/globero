@@ -1,8 +1,7 @@
 # Architecture rules
 
 - Share actual history across plans and advice; missed rides imply no fatigue.
-
-- Use the tested Madrid calendar for weekly dates; fill only expected dates lacking sessions. Weekly cron isolates users, retries only transient generation errors twice, and stamps last-generated only after success.
+- Use the tested Madrid calendar for weekly dates; fill only expected dates lacking sessions. Weekly cron isolates users, retries only transient generation errors twice, and stamps last-generated only after success. Drop unverifiable continuity references instead of failing the plan.
 
 - Resolve on-demand reports and workout feedback through a shared owner-scoped completed-workout resolver; match activities on the session's Madrid date, preserve stored feedback, and keep manual-session feedback separate from provider IDs. Explicit regeneration bypasses report reuse without deleting the previous report before success.
 

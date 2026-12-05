@@ -479,7 +479,8 @@ HISTÓRICO READINESS 14 días: ${readinessArr.length ? compactJson(readinessArr)
       isLong,
       weather,
       advice,
-      continuityNote: w.continuity_note,
+      // Una nota que cita sesiones no comprobadas (p. ej. pendientes del fin de semana) no se guarda.
+      continuityNote: continuityReferences.length === (w.continuity_references ?? []).length ? w.continuity_note : null,
       continuityReferences,
     };
   });
