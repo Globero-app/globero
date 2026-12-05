@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Cron semanal: programación real del viernes cada 10 minutos, inicio permitido a las 22:00 Madrid y margen de 5 minutos; un usuario bloqueado cede su hueco al siguiente con trabajo acotado. Suite completa: 361 pruebas correctas. Cambios del endpoint pendientes de publicación.
+
 - [x] Cron semanal: aislamiento por usuario, hasta dos reintentos ante fallos transitorios y recuperación sin duplicados como pruebas de aceptación; nutrición/Intervals fallidos conservan los entrenamientos. Sin ejecutar generación real.
 
 - [x] Cron semanal con tres trabajadores y límite predeterminado de 100; 37 pruebas verifican concurrencia, límite, orden entrenamiento→nutrición y conservación de sesiones. Sin ejecutar generación real ni cambiar la programación.
