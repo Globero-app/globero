@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Informe semanal separado de la generación (`summary=1`, domingo noche) y repesca del sábado por la mañana solo para pendientes; programaciones creadas y 361 pruebas correctas. Pendiente de publicación.
+
 - [x] Cron semanal: programación real del viernes cada 10 minutos, inicio permitido a las 22:00 Madrid y margen de 5 minutos; un usuario bloqueado cede su hueco al siguiente con trabajo acotado. Suite completa: 361 pruebas correctas. Cambios del endpoint pendientes de publicación.
 
 - [x] Cron semanal: aislamiento por usuario, hasta dos reintentos ante fallos transitorios y recuperación sin duplicados como pruebas de aceptación; nutrición/Intervals fallidos conservan los entrenamientos. Sin ejecutar generación real.
