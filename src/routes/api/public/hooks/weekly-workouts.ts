@@ -7,6 +7,8 @@ import { getNextActiveCompetition } from "@/lib/competition-target";
  * de la semana siguiente para cada usuario con generación automática activada,
  * según sus días de entreno, su día de tirada larga y su progreso previo.
  *
+ * El informe semanal no se envía aquí: `?summary=1` lo envía a todos los usuarios activos (domingo noche).
+ *
  * Auth: header `x-cron-secret` debe coincidir con CRON_SECRET.
  */
 export const Route = createFileRoute("/api/public/hooks/weekly-workouts")({
@@ -23,11 +25,29 @@ export const Route = createFileRoute("/api/public/hooks/weekly-workouts")({
         const force = params.data.force === "1" || Boolean(userId);
         const { date: madrid, allowed, hour, mondayISO, untilSunday, from } = weeklyWorkoutWindow(new Date());
         const window = { mondayISO, untilSunday };
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+        // El informe semanal se envía aparte (domingo noche), nunca al generar.
+        if (params.data.summary === "1") {
+          const { sendWeeklySummary } = await import("@/lib/weekly-summary.server");
+          let query = supabaseAdmin.from("profiles").select("id").is("deactivated_at", null);
+          if (userId) query = query.eq("id", userId);
+          const { data: recipients, error: recipientsError } = await query;
+          if (recipientsError) return Response.json({ error: recipientsError.message }, { status: 500 });
+          let next = 0;
+          let sent = 0;
+          await Promise.all(Array.from({ length: 3 }, async () => {
+            for (let p = recipients?.[next++]; p; p = recipients?.[next++]) {
+              if (await sendWeeklySummary(supabaseAdmin, p.id)) sent++;
+            }
+          }));
+          return Response.json({ ok: true, date: madrid, summary: true, sent, window });
+        }
+
         if (!force && !allowed) {
           return Response.json({ ok: true, skipped: true, hour, processed: 0, window, results: [] });
         }
 
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { generateWorkoutsCore } = await import("@/lib/workouts-gen.server");
 
         let usersQuery = supabaseAdmin
@@ -45,7 +65,6 @@ export const Route = createFileRoute("/api/public/hooks/weekly-workouts")({
         // Comparte la misma carga del módulo entre trabajadores concurrentes.
         let nutritionModule: Promise<typeof import("@/lib/nutrition-gen.server")> | undefined;
         let intervalsModule: Promise<typeof import("@/lib/intervals.server")> | undefined;
-        let summaryModule: Promise<typeof import("@/lib/weekly-summary.server")> | undefined;
         let processed = 0;
         let released = 0;
         const processUser = async (u: NonNullable<typeof users>[number]) => {
@@ -138,15 +157,7 @@ export const Route = createFileRoute("/api/public/hooks/weekly-workouts")({
               .update({ weekly_last_generated_at: new Date().toISOString() })
               .eq("id", u.id);
 
-            // Resumen semanal: cumplimiento + objetivos de la semana siguiente
-            let summary = false;
-            try {
-              summaryModule ??= import("@/lib/weekly-summary.server");
-              const { sendWeeklySummary } = await summaryModule;
-              summary = await sendWeeklySummary(supabaseAdmin, u.id);
-            } catch (e) { console.error("weekly-summary", e); }
-
-            results.push({ user: u.id, created: inserted.length, intervals_synced: synced, summary, ...(nutritionError ? { nutrition_error: nutritionError } : {}) });
+            results.push({ user: u.id, created: inserted.length, intervals_synced: synced, ...(nutritionError ? { nutrition_error: nutritionError } : {}) });
           } catch (e: any) {
             // Un usuario bloqueado se salta: su hueco pasa al siguiente (acotado para limitar la duración).
             if (reserved && released < limit) { released++; processed--; }
@@ -162,20 +173,6 @@ export const Route = createFileRoute("/api/public/hooks/weekly-workouts")({
             await processUser(u);
           }
         }));
-
-        // Resumen semanal también para quienes no tienen generación automática
-        try {
-          summaryModule ??= import("@/lib/weekly-summary.server");
-          const { sendWeeklySummary } = await summaryModule;
-          let restQuery = supabaseAdmin
-            .from("profiles")
-            .select("id")
-            .eq("weekly_auto_enabled", false)
-            .is("deactivated_at", null);
-          if (userId) restQuery = restQuery.eq("id", userId);
-          const { data: rest } = await restQuery;
-          for (const p of rest ?? []) await sendWeeklySummary(supabaseAdmin, (p as any).id);
-        } catch (e) { console.error("weekly-summary-rest", e); }
 
         return new Response(JSON.stringify({ ok: true, date: madrid, users: processed, processed, window, results }), {
           headers: { "content-type": "application/json" },

@@ -130,7 +130,7 @@ describe("weekly cron", () => {
     expect(response.window).toEqual({ mondayISO: "2026-11-09", untilSunday: "2026-11-15" });
     expect(mocks.generate.mock.calls[0]?.[2]).toMatchObject({ until: "2026-11-15", from: new Date("2026-11-08T12:00:00Z") });
     expect(mocks.nutrition.mock.calls[0]?.[2].week_start).toBe("2026-11-09");
-    expect(mocks.summary).toHaveBeenCalledTimes(3);
+    expect(mocks.summary).not.toHaveBeenCalled();
     expect(mocks.queries.filter((q) => q.update)).toHaveLength(3);
   });
   it("processes 100 users by default without exceeding three concurrent user pipelines", async () => {
@@ -151,7 +151,7 @@ describe("weekly cron", () => {
       expect(generated.has(user)).toBe(true);
       await Promise.resolve();
     });
-    mocks.summary.mockImplementation(async () => { active--; return true; });
+    mocks.sync.mockImplementation(async () => { active--; return true; });
     const response = await (await run()).json();
     expect(response.processed).toBe(100);
     expect(mocks.generate).toHaveBeenCalledTimes(100);
@@ -187,10 +187,13 @@ describe("weekly cron", () => {
     expect(await (await run()).json()).toMatchObject({ processed: 0, skipped: true, results: [] });
     expect(mocks.generate).not.toHaveBeenCalled();
   });
-  it("keeps weekly summaries for non-auto users", async () => {
+  it("sends the weekly report only on the separate summary run, to every active user, without generating", async () => {
     mocks.profiles.push({ id: id(5), weekly_auto_enabled: false });
-    await run("?limit=1");
-    expect(mocks.summary.mock.calls.map((c) => c[1])).toEqual([id(1), id(5)]);
+    const response = await (await run("?summary=1")).json();
+    expect(response).toMatchObject({ summary: true, sent: mocks.profiles.length });
+    expect(mocks.summary.mock.calls.map((c) => c[1]).sort()).toEqual(mocks.profiles.map((p: any) => p.id).sort());
+    expect(mocks.generate).not.toHaveBeenCalled();
+    expect(mocks.nutrition).not.toHaveBeenCalled();
   });
   it("continues after a failed attempt without marking it generated", async () => {
     mocks.generate.mockRejectedValueOnce(new Error("failed"));

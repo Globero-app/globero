@@ -16,6 +16,7 @@ export function isTransientWeeklyError(error: unknown): boolean {
 export const weeklyWorkoutParams = z.object({
   force: z.enum(["0", "1"]).default("0"),
   userId: z.string().uuid().optional(),
+  summary: z.enum(["0", "1"]).default("0"),
   limit: z.coerce.number().int().min(1).max(100).default(100),
 });
 
