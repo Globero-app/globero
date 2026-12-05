@@ -197,7 +197,8 @@ describe("weekly cron", () => {
     const response = await (await run("?limit=2")).json();
     expect(response.processed).toBe(2);
     expect(response.results[0].error).toBe("failed");
-    expect(mocks.queries.filter((q) => q.update)).toHaveLength(1);
+    // El usuario fallido cede su hueco: dos usuarios quedan generados y marcados.
+    expect(mocks.queries.filter((q) => q.update)).toHaveLength(2);
   });
 });
 
@@ -209,6 +210,16 @@ describe("acceptance: user isolation", () => {
     expect(response.results[0]).toMatchObject({ user: id(1), error: expect.any(String) });
     expect(mocks.generate.mock.calls.map((c) => c[1])).toEqual([id(2), id(3), id(4)]);
     expect(updatedUsers()).toEqual([id(2), id(3), id(4)]);
+  });
+  it("skips a blocked user so the run still reaches as many users as its limit", async () => {
+    mocks.generate.mockImplementation(async (_db, user: string) => {
+      if (user === id(1)) throw new Error("blocked");
+      return [{ id: `w-${user}` }];
+    });
+    const response = await runWithRetries("?limit=2");
+    expect(response.results.find((r: any) => r.user === id(1))).toMatchObject({ error: "blocked" });
+    expect(updatedUsers()).toEqual([id(2), id(3)]);
+    expect(response.processed).toBe(2);
   });
   it("keeps generated workouts and other users when nutrition fails", async () => {
     mocks.nutrition.mockRejectedValueOnce(new Error("nutrition down"));
@@ -260,15 +271,15 @@ describe("acceptance: transient retries", () => {
     expect(mocks.generate.mock.calls.filter((c) => c[1] === id(1))).toHaveLength(3);
     expect(response.results.find((r: any) => r.user === id(1)).error).toContain("AI 503");
     expect(response.results.find((r: any) => r.user === id(2))).toMatchObject({ created: 1 });
-    expect(mocks.nutrition.mock.calls.map((c) => c[1])).toEqual([id(2)]);
-    expect(updatedUsers()).toEqual([id(2)]);
+    expect(mocks.nutrition.mock.calls.map((c) => c[1])).not.toContain(id(1));
+    expect(updatedUsers()).toEqual([id(2), id(3)]);
   });
   it("does not retry a non-transient failure", async () => {
     mocks.generate.mockRejectedValueOnce(new Error("Perfil no encontrado"));
     const response = await runWithRetries("?limit=1");
-    expect(mocks.generate).toHaveBeenCalledTimes(1);
+    expect(mocks.generate.mock.calls.filter((c) => c[1] === id(1))).toHaveLength(1);
     expect(response.results[0].error).toBe("Perfil no encontrado");
-    expect(updatedUsers()).toEqual([]);
+    expect(updatedUsers()).toEqual([id(2)]);
   });
 });
 

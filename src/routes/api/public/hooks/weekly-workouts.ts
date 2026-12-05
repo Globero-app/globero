@@ -47,12 +47,13 @@ export const Route = createFileRoute("/api/public/hooks/weekly-workouts")({
         let intervalsModule: Promise<typeof import("@/lib/intervals.server")> | undefined;
         let summaryModule: Promise<typeof import("@/lib/weekly-summary.server")> | undefined;
         let processed = 0;
+        let released = 0;
         const processUser = async (u: NonNullable<typeof users>[number]) => {
+          let reserved = false;
           try {
             const days = ((u as any).weekly_training_days ?? []).map((d: any) => Number(d)).filter((d: number) => d >= 0 && d <= 6);
             if (!days.length) return;
             const competition = await getNextActiveCompetition(supabaseAdmin, u.id, madrid);
-            let reserved = false;
             let known: Set<string> | undefined;
             const inserted: any[] = [];
             // Cada intento relee el calendario: solo se piden las fechas que siguen vacantes.
@@ -147,6 +148,8 @@ export const Route = createFileRoute("/api/public/hooks/weekly-workouts")({
 
             results.push({ user: u.id, created: inserted.length, intervals_synced: synced, summary, ...(nutritionError ? { nutrition_error: nutritionError } : {}) });
           } catch (e: any) {
+            // Un usuario bloqueado se salta: su hueco pasa al siguiente (acotado para limitar la duración).
+            if (reserved && released < limit) { released++; processed--; }
             results.push({ user: u.id, error: e?.message ?? "error" });
           }
         };
