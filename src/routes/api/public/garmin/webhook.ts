@@ -17,13 +17,13 @@ export const Route = createFileRoute("/api/public/garmin/webhook")({
         const { garminTokenFor, storeGarminActivities } = await import("@/lib/devices.server");
 
         for (const d of (body?.deregistrations ?? []) as any[]) {
-          if (!d?.userId) continue;
-          // Verifica con Garmin que el usuario ya no está registrado antes de desconectar
+          if (!d?.userId || !/^[A-Za-z0-9_-]{1,64}$/.test(String(d.userId))) continue;
+          // El aviso no está firmado: solo se desconecta si Garmin rechaza de forma definitiva
+          // la credencial guardada. Sin credencial o con fallo de red no se toca la cuenta.
           const token = await garminTokenFor(supabaseAdmin, String(d.userId));
-          if (token) {
-            const r = await fetch("https://apis.garmin.com/wellness-api/rest/user/id", { headers: { Authorization: `Bearer ${token}` } }).catch(() => null);
-            if (r?.ok) continue;
-          }
+          if (!token) continue;
+          const r = await fetch("https://apis.garmin.com/wellness-api/rest/user/id", { headers: { Authorization: `Bearer ${token}` } }).catch(() => null);
+          if (!r || (r.status !== 401 && r.status !== 403)) continue;
           await supabaseAdmin
             .from("profiles")
             .update({ garmin_user_id: null, garmin_access_token: null, garmin_refresh_token: null, garmin_token_expires_at: null } as any)
@@ -33,7 +33,7 @@ export const Route = createFileRoute("/api/public/garmin/webhook")({
         const pings = [...((body?.activities ?? []) as any[]), ...((body?.activityDetails ?? []) as any[])];
         for (const p of pings) {
           try {
-            if (!p?.userId || !p?.callbackURL) continue;
+            if (!p?.userId || !p?.callbackURL || !/^[A-Za-z0-9_-]{1,64}$/.test(String(p.userId))) continue;
             const cb = new URL(p.callbackURL);
             if (cb.protocol !== "https:" || cb.hostname !== "apis.garmin.com") continue;
             const token = await garminTokenFor(supabaseAdmin, String(p.userId));

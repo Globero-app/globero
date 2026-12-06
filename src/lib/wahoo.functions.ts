@@ -50,8 +50,8 @@ export const syncWahooZones = createServerFn({ method: "POST" })
 export const syncWahooZonesDebug = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data: isAdmin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
-    if (!isAdmin) throw new Error("Forbidden");
+    const { requireActiveAdmin } = await import("./admin-auth.server");
+    await requireActiveAdmin(context.supabase, context.userId);
     const { pushZonesToWahooDetailed } = await import("./devices.server");
     return await pushZonesToWahooDetailed(context.supabase, context.userId);
   });

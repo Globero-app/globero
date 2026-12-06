@@ -1,4 +1,5 @@
 import webpush from "web-push";
+import { isAllowedPushEndpoint } from "./push-endpoint";
 
 export interface PushSub {
   endpoint: string;
@@ -29,6 +30,8 @@ function ensureConfigured() {
 
 /** Envía push a una suscripción. Devuelve false si la suscripción está caducada (410/404). */
 export async function sendWebPush(sub: PushSub, payload: PushPayload): Promise<boolean> {
+  // Solo servicios push conocidos: una URL arbitraria guardada como suscripción se descarta.
+  if (!isAllowedPushEndpoint(sub?.endpoint)) return false;
   ensureConfigured();
   try {
     await webpush.sendNotification(sub as any, JSON.stringify(payload), { TTL: 60 * 60 * 24 });

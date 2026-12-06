@@ -31,7 +31,7 @@ export const claimGarminCode = createServerFn({ method: "POST" })
     if (row.user_id && row.user_id !== context.userId) return { ok: false as const, reason: "invalid" as const };
     if (!(row as any).secret_hash) return { ok: false as const, reason: "invalid" as const };
     const { data: existing } = await supabaseAdmin.from("garmin_devices").select("user_id")
-      .eq("garmin_device_id", row.garmin_device_id).eq("status", "active").maybeSingle();
+      .eq("garmin_device_id", row.garmin_device_id).maybeSingle(); // cualquier estado: un enlace inactivo ajeno no se reasigna
     if (existing && existing.user_id !== context.userId) return { ok: false as const, reason: "invalid" as const };
     if (!row.user_id) {
       // Reclamación atómica: solo gana quien actualiza la fila aún libre y vigente

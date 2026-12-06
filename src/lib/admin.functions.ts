@@ -1,17 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { requireActiveAdmin } from "./admin-auth.server";
 import { CONNECTION_PROFILE_FIELDS, userConnections } from "./user-connections";
 import { summarizeAiUsageByUser, type AiUsageTokens } from "./ai-usage";
 
 async function ensureAdmin(ctx: { supabase: any; userId: string }) {
-  const { data } = await ctx.supabase
-    .from("user_roles")
-    .select("role")
-    .eq("user_id", ctx.userId)
-    .eq("role", "admin")
-    .maybeSingle();
-  if (!data) throw new Error("Solo administradores");
+  await requireActiveAdmin(ctx.supabase, ctx.userId);
 }
 
 export const listAllUsers = createServerFn({ method: "GET" })

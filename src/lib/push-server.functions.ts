@@ -1,9 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { isAllowedPushEndpoint } from "./push-endpoint";
 
 const SubSchema = z.object({
-  endpoint: z.string().url(),
+  endpoint: z.string().url().refine(isAllowedPushEndpoint, "Servicio push no admitido"),
   keys: z.object({ p256dh: z.string().min(1), auth: z.string().min(1) }),
   user_agent: z.string().optional(),
 });

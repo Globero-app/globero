@@ -20,6 +20,8 @@ export const convertWorkoutToTrainer = createServerFn({ method: "POST" })
       .eq("user_id", userId)
       .maybeSingle();
     if (!workout) throw new Error("Entrenamiento no encontrado");
+    const { requireGenerationAccess } = await import("./subscription-access.server");
+    await requireGenerationAccess(supabase, userId);
 
     const { data: profile } = await supabase
       .from("profiles")

@@ -61,8 +61,8 @@ export const getAiFallbackNotices = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
-    const { data: role } = await supabase.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle();
-    if (!role) throw new Error("Solo administradores.");
+    const { requireActiveAdmin } = await import("./admin-auth.server");
+    await requireActiveAdmin(supabase, userId);
     const { data, error } = await supabase.from("ai_model_fallbacks")
       .select("primary_model,fallback_model,reason,updated_at").eq("active", true).order("updated_at", { ascending: false });
     if (error) throw new Error("No se pudieron consultar los avisos de IA.");
@@ -74,9 +74,8 @@ export const getErrorStats = createServerFn({ method: "GET" })
   .inputValidator((d: unknown) => z.object({ days: z.number().min(1).max(90).default(7) }).parse(d ?? {}))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const { data: role } = await supabase
-      .from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle();
-    if (!role) throw new Error("Solo administradores.");
+    const { requireActiveAdmin } = await import("./admin-auth.server");
+    await requireActiveAdmin(supabase, userId);
 
     const since = new Date(Date.now() - data.days * 86400000).toISOString();
     const { data: rows } = await supabase
@@ -164,9 +163,8 @@ export const getGlobalAiUsage = createServerFn({ method: "GET" })
   .inputValidator((d: unknown) => z.object({ month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional() }).parse(d ?? {}))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const { data: role } = await supabase
-      .from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle();
-    if (!role) throw new Error("Solo administradores.");
+    const { requireActiveAdmin } = await import("./admin-auth.server");
+    await requireActiveAdmin(supabase, userId);
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const month = data.month ?? new Date().toISOString().slice(0, 7);
