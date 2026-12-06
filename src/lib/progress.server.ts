@@ -315,6 +315,10 @@ export interface ThresholdStatus {
   recommendation: string;
   suggested_test_date: string | null;
   suggested_basis: "power" | "hr";
+  /** Fecha del test de umbral ya programado como entrenamiento, si lo hay. */
+  scheduled_test_date: string | null;
+  /** La generación semanal automática añadirá el test por sí sola. */
+  auto_test: boolean;
 }
 
 /** Detecta si el FTP / LTHR están desactualizados y propone un test. */
@@ -377,7 +381,14 @@ export async function assessThresholds(supabase: any, userId: string, profile: a
     ? "Programa un test de 20 min antes de generar el próximo bloque: llega descansado (2 días suaves previos), realiza el protocolo a la misma hora del día y con el mismo material, y actualiza el resultado en tu perfil para que la IA recalcule tus zonas."
     : "Tus umbrales están actualizados. Repite el test dentro de 6-8 semanas o cuando notes que las series al umbral te resultan demasiado fáciles.";
 
+  const { data: pendingTest } = await supabase
+    .from("workouts").select("plan").eq("user_id", userId).eq("status", "pending")
+    .eq("plan->>is_ftp_test", "true").gte("plan->>scheduled_date", today)
+    .order("plan->>scheduled_date", { ascending: true }).limit(1).maybeSingle();
+
   return {
+    scheduled_test_date: (pendingTest?.plan as any)?.scheduled_date ?? null,
+    auto_test: !!profile?.weekly_auto_enabled,
     stale: reasons.length > 0,
     ftp_age_days,
     ftp,

@@ -369,23 +369,40 @@ weather_auto_indoor: ${autoIndoor} · umbral viento: ${windThreshold} km/h`
   const lastTestISO: string | null = lastTest?.test_date ?? (profile.ftp_test_completed_at ? String(profile.ftp_test_completed_at).slice(0, 10) : null);
   const weeksSinceTest = lastTestISO
     ? Math.floor((new Date(`${planWeekStart}T12:00:00Z`).getTime() - new Date(`${lastTestISO}T12:00:00Z`).getTime()) / (7 * 86400000))
-    : 99;
+    : null;
   const { count: prevWorkoutCount } = await supabase
     .from("workouts")
     .select("id", { count: "exact", head: true })
     .eq("user_id", userId);
-  const isFirstGeneration = !lastTestISO && !(prevWorkoutCount ?? 0);
-  const needsTest =
-    (isFirstGeneration || weeksSinceTest >= 6) &&
-    week.mode !== "recovery" &&
-    !periodization.is_deload &&
-    blockFocus !== "tapering";
-  const testIndex = effectiveCount >= 2 ? 1 : 0;
+  const { data: pendingTests } = await supabase
+    .from("workouts")
+    .select("plan")
+    .eq("user_id", userId)
+    .eq("status", "pending")
+    .eq("plan->>is_ftp_test", "true")
+    .limit(20);
+  const hasPendingTest = ((pendingTests ?? []) as any[]).some((w) => String(w.plan?.scheduled_date ?? "") >= madridToday);
+  const { recentThresholdEvidence } = await import("./power-peaks.server");
+  // Sin evidencia disponible, el test sigue saliendo por calendario.
+  const evidence = await recentThresholdEvidence(supabase, userId).catch(() => ({ estimatedFtp: null, sustainedHr: null }));
+  const { decideAutoFtpTest, pickFtpTestIndex, buildFtpTestPlan, ftpTestBasis, ftpTestHrRef, FTP_TEST_TSS } = await import("./ftp-test-plan");
+  const testReason = decideAutoFtpTest({
+    weeksSinceTest,
+    isFirstGeneration: !lastTestISO && !(prevWorkoutCount ?? 0),
+    weekMode: week.mode,
+    isDeload: !!periodization.is_deload,
+    blockFocus,
+    hasPendingTest,
+    ftp,
+    estimatedFtp: evidence.estimatedFtp,
+    lthr,
+    sustainedHr: evidence.sustainedHr,
+  });
+  const needsTest = testReason !== null;
+  const testIndex = pickFtpTestIndex(schedule, longDay);
   const testBlock = needsTest
     ? `
-TEST DE FTP (obligatorio esta semana): ${isFirstGeneration ? "es la primera semana de entrenamientos y hay que conocer sus umbrales." : `han pasado ${weeksSinceTest === 99 ? "más de 6" : weeksSinceTest} semanas desde el último test.`}
-- Convierte la ${testIndex === 0 ? "PRIMERA" : "SEGUNDA"} sesión de la semana en un test de umbral: calentamiento progresivo de 20 min, 5 min de activación, 20 min ALL-OUT sostenidos (session_goal="umbral") y vuelta a la calma.
-- Indica "Test FTP 20 min" en el título y en summary: "Test FTP 20 min; actualizar FTP, LTHR y zonas con el resultado".`
+TEST DE UMBRAL: la sesión ${testIndex + 1} (${schedule[testIndex]?.date}) será un test de 20 min con protocolo fijo que sustituye a lo que prescribas ese día. Trátala como sesión dura al repartir la carga del resto de la semana y deja el día anterior suave.`
     : "";
 
   const longRideStructure: Record<string, string> = {
@@ -490,6 +507,28 @@ HISTÓRICO READINESS 14 días: ${readinessArr.length ? compactJson(readinessArr)
   enforcePolarized(items, week.mode === "recovery" ? 10 : 20);
 
 
+  // El test de umbral usa un protocolo fijo: no depende de lo que haya devuelto la IA.
+  const testItem = needsTest ? items[testIndex] : undefined;
+  if (testItem) {
+    const built = buildFtpTestPlan(ftpTestBasis(profile), ftp && ftp > 0 ? ftp : 200, ftpTestHrRef(profile));
+    testItem.focus = "intervalos";
+    testItem.plan = {
+      ...built.plan,
+      indoor: !!testItem.plan?.indoor,
+      session_goal: "umbral",
+      why: testReason === "improvement"
+        ? "Tus salidas recientes están por encima de tus umbrales actuales: este test los actualiza para ajustar tus zonas."
+        : testReason === "first"
+          ? "Primer test para conocer tus umbrales y ajustar tus zonas."
+          : "Han pasado al menos 6 semanas desde tu último test: toca actualizar tus umbrales y zonas.",
+    };
+    testItem.tss = FTP_TEST_TSS;
+    testItem.minutes = built.minutes;
+    testItem.isLong = false;
+    testItem.continuityNote = null;
+    testItem.continuityReferences = [];
+  }
+
   const rationaleBase = `Carga actual CTL ${load.ctl} / TSB ${load.tsb}${load.readiness_7d !== null ? ` · readiness 7d ${load.readiness_7d}/5` : ""} · semana ${week.mode} (${week.reason}) · bloque ${blockFocus} s${weekIndex}/${periodization.block_length}${periodization.is_deload ? " (descarga)" : ""}`;
 
   const rows = items.map((it, idx) => ({
@@ -530,6 +569,7 @@ HISTÓRICO READINESS 14 días: ${readinessArr.length ? compactJson(readinessArr)
         note: it.advice.note,
       } : null,
       is_ftp_test: needsTest && idx === testIndex,
+      ...(needsTest && idx === testIndex ? { target_basis: it.plan?.target_basis ?? basis } : {}),
     },
     status: "pending",
   }));

@@ -16,6 +16,8 @@ export interface ThresholdStatusView {
   recommendation: string;
   suggested_test_date: string | null;
   suggested_basis: "power" | "hr";
+  scheduled_test_date?: string | null;
+  auto_test?: boolean;
 }
 
 /** Aviso de umbrales desactualizados con propuesta de test. */
@@ -34,6 +36,26 @@ export function ThresholdCard({ status, compact }: {status: ThresholdStatusView;
         <div>
           <p className="text-sm font-semibold">{tr("Umbrales actualizados")}</p>
           <p className="text-xs text-muted-foreground mt-0.5">{status.recommendation}</p>
+        </div>
+      </div>);
+
+  }
+
+  // El test ya está en el calendario o lo añade la generación semanal: sin aviso.
+  if (status.scheduled_test_date || status.auto_test) {
+    if (compact) return null;
+    return (
+      <div className="rounded-xl border bg-surface p-4 flex items-start gap-3">
+        <CheckCircle2 className="size-4 text-primary mt-0.5" />
+        <div>
+          <p className="text-sm font-semibold">
+            {status.scheduled_test_date ?
+            `${tr("Test de umbral programado")}: ${status.scheduled_test_date.split("-").reverse().join("/")}` :
+            tr("Test de umbral automático")}
+          </p>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            {tr("El test se añade como un entrenamiento más y, al completarlo, tus umbrales y zonas se actualizan solos.")}
+          </p>
         </div>
       </div>);
 

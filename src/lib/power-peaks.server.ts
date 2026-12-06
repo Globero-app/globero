@@ -207,3 +207,26 @@ export async function detectPassiveFtp(supabase: any, userId: string): Promise<n
   });
   return est;
 }
+
+/**
+ * Evidencia reciente (42 días) de que los umbrales se han quedado cortos:
+ * FTP estimado con los mejores picos y mayor FC media sostenida ≥20 min.
+ */
+export async function recentThresholdEvidence(
+  supabase: any,
+  userId: string,
+): Promise<{ estimatedFtp: number | null; sustainedHr: number | null }> {
+  await Promise.resolve();
+  const since = new Date(Date.now() - 42 * 86400000).toISOString().slice(0, 10);
+  const [{ data: rows }, { data: acts }] = await Promise.all([
+    supabase.from("power_peaks").select("duration_seconds,watts")
+      .eq("user_id", userId).gte("activity_date", since).in("duration_seconds", [600, 1200, 3600]),
+    supabase.from("intervals_activities").select("moving_time,average_heartrate")
+      .eq("user_id", userId).gte("start_date", `${since}T00:00:00Z`).gte("moving_time", 1200).limit(200),
+  ]);
+  const best: Record<number, number> = {};
+  for (const r of (rows ?? []) as any[]) best[r.duration_seconds] = Math.max(best[r.duration_seconds] ?? 0, Number(r.watts));
+  const est = Math.round(Math.max((best[1200] ?? 0) * 0.95, best[3600] ?? 0, (best[600] ?? 0) * 0.9));
+  const hr = Math.max(0, ...((acts ?? []) as any[]).map((a) => Number(a.average_heartrate) || 0));
+  return { estimatedFtp: est || null, sustainedHr: hr || null };
+}

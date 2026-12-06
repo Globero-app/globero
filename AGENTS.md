@@ -28,3 +28,4 @@
 - Mirror native Firebase messages received while the Capacitor app is foregrounded through guarded LocalNotifications listeners; FCM accepts those messages without automatically showing them in the Android tray.
 - Use the shared GPX elevation chart in route details for uploaded and generated routes, computing cumulative kilometres from original GPX points to avoid distance loss from map simplification.
 - Build route nutrition TCX exports through the pure tested TCX module, preserving every original GPX trackpoint, mandatory valid monotonic timestamps, cumulative metre distances and a course Lap summary so cycle computers retain the route. Follow Garmin schema name limits; each Food CoursePoint carries grams and elapsed intake time in its compact name and full notes.
+- Build automatic threshold tests in pure ftp-test-plan; the generation core overwrites one session after load enforcement so AI cannot alter the protocol.

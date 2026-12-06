@@ -4424,6 +4424,24 @@ export const PHRASES: Record<string, [string, string, string, string]> = {
     "Wind threshold (km/h)",
     "Windschwelle (km/h)"
   ],
+  "Test de umbral programado": [
+    "Test de llindar programat",
+    "Test de seuil programmé",
+    "Threshold test scheduled",
+    "Schwellentest geplant"
+  ],
+  "Test de umbral automático": [
+    "Test de llindar automàtic",
+    "Test de seuil automatique",
+    "Automatic threshold test",
+    "Automatischer Schwellentest"
+  ],
+  "El test se añade como un entrenamiento más y, al completarlo, tus umbrales y zonas se actualizan solos.": [
+    "El test s'afegeix com un entrenament més i, en completar-lo, els teus llindars i zones s'actualitzen sols.",
+    "Le test est ajouté comme un entraînement de plus et, une fois terminé, vos seuils et zones se mettent à jour automatiquement.",
+    "The test is added as one more workout and, once completed, your thresholds and zones update automatically.",
+    "Der Test wird als weiteres Training hinzugefügt; nach Abschluss werden deine Schwellen und Zonen automatisch aktualisiert."
+  ],
   "Umbrales actualizados": [
     "Llindars actualitzats",
     "Seuils actualisés",

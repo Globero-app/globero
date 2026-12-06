@@ -106,17 +106,22 @@ export const getFtpTestStatus = createServerFn({ method: "GET" })
     const { supabase, userId } = context;
     const { data: profile } = await supabase
       .from("profiles")
-      .select("ftp,ftp_test_completed_at")
+      .select("ftp,ftp_test_completed_at,weekly_auto_enabled")
       .eq("id", userId)
       .maybeSingle();
     const last = (profile as any)?.ftp_test_completed_at as string | null;
     const weeks = last ? Math.floor((Date.now() - new Date(last).getTime()) / (7 * 86400000)) : null;
-    const due = weeks == null || weeks >= 6;
+    const { count: pendingTests } = await supabase
+      .from("workouts").select("id", { count: "exact", head: true })
+      .eq("user_id", userId).eq("status", "pending").eq("plan->>is_ftp_test", "true");
+    // Sin aviso si el test ya está programado o lo añade la generación semanal.
+    const handled = !!(profile as any)?.weekly_auto_enabled || (pendingTests ?? 0) > 0;
+    const due = !handled && (weeks == null || weeks >= 6);
     return {
       last_test_at: last,
       weeks_since: weeks,
       due,
-      overdue: weeks != null && weeks >= 8,
+      overdue: !handled && weeks != null && weeks >= 8,
       ftp: (profile as any)?.ftp ?? null,
     };
   });
