@@ -21,12 +21,13 @@ const GOAL_RULES: Record<string, string> = {
 };
 
 import { condensePrompt } from "./workouts-gen.server";
+import { INGREDIENT_WEIGHT_RULE } from "./nutrition-rules";
 
 const MealSchema = {
   type: "object",
   properties: {
     nombre: { type: "string", maxLength: 60, description: "Nombre corto del plato" },
-    ingredientes: { type: "array", maxItems: 8, items: { type: "string", maxLength: 50 }, description: "Ingrediente + gramos, sin adjetivos" },
+    ingredientes: { type: "array", maxItems: 8, items: { type: "string", maxLength: 50 }, description: "Ingrediente (en crudo|cocido si aplica) + gramos" },
     preparacion: { type: "string", maxLength: 140, description: "Pasos operativos, 1 frase, sin prosa" },
     macros: {
       type: "object",
@@ -108,7 +109,8 @@ INSTRUCCIONES:
 5. Si hay competición ese día, prioriza energía disponible (CHO altos, digestión fácil).
 6. Ingredientes SIEMPRE con cantidades en gramos. Preparación breve y directa: máximo 1-2 frases concisas por plato.
 7. Macros realistas y coherentes con los objetivos diarios.
-8. Recetas variadas, prácticas y fáciles. Incluye recetas favoritas o similares de vez en cuando; NO incluyas recetas rechazadas ni variantes muy parecidas. TODO en ESPAÑOL.`;
+8. Recetas variadas, prácticas y fáciles. Incluye recetas favoritas o similares de vez en cuando; NO incluyas recetas rechazadas ni variantes muy parecidas. TODO en ESPAÑOL.
+9. ${INGREDIENT_WEIGHT_RULE}`;
 
 /** Genera (o regenera) el plan nutricional semanal adaptado a los entrenamientos de esa semana. */
 export async function generateWeeklyNutritionCore(

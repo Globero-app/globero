@@ -1,3 +1,4 @@
+import { INGREDIENT_WEIGHT_RULE } from "./nutrition-rules";
 import { diabetesPrompt } from "@/lib/diabetes";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -50,7 +51,8 @@ export const swapWeeklyMeal = createServerFn({ method: "POST" })
 Receta actual (NO repetir): ${original.nombre}
 Recetas que NO le gustan (evitar): ${[original.nombre, ...disliked].join("; ")}
 Peso ${profile?.weight_kg ?? 70} kg. Preferencias/intolerancias (obligatorio): ${profile?.dietary_preferences || "ninguna"}.${diabetesPrompt(profile as any)}
-Ingredientes con cantidades en gramos, preparación en 2-4 frases. Responde en el mismo idioma que la receta actual.`;
+Ingredientes con cantidades en gramos, preparación en 2-4 frases.
+${INGREDIENT_WEIGHT_RULE} Responde en el mismo idioma que la receta actual.`;
     const meal = await callAI([{ role: "user", content: prompt }], MealSchema, { fn: "meal-swap", userId });
     plan.dias[data.dayIndex][data.mealKey] = meal;
     const { error } = await supabase.from("weekly_nutrition_plans").update({ plan }).eq("id", data.planId).eq("user_id", userId);

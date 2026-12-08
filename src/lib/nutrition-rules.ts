@@ -1,0 +1,3 @@
+/** Regla compartida por todos los generadores de platos: peso inequívoco y macros calculados de los ingredientes. */
+export const INGREDIENT_WEIGHT_RULE =
+  "PESOS Y MACROS: arroz, pasta, cuscús, quinoa, legumbres secas, avena y patata se pesan SIEMPRE EN CRUDO/SECO y se escribe \"(en crudo)\" tras el alimento (p. ej. \"Arroz blanco (en crudo) 80 g\"); carnes y pescados también en crudo. Solo si el alimento se compra ya cocido (bote, vasito) escribe \"(cocido)\". Las kcal y macros de cada plato deben ser la SUMA REAL de todos los ingredientes listados según ese peso y estado (referencia: arroz/pasta en crudo ≈ 350 kcal/100 g, aceite ≈ 900 kcal/100 g), con kcal = 4·CHO + 4·proteína + 9·grasa. Si no cuadra con el objetivo, ajusta los gramos, nunca las kcal.";

@@ -1,0 +1,1 @@
+- Every meal-generating prompt (weekly plan, swap, Telegram) includes INGREDIENT_WEIGHT_RULE from `nutrition-rules.ts`: raw-weight labels and kcal summed from ingredients must not diverge.

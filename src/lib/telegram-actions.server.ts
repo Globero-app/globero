@@ -1,4 +1,5 @@
 /** Acciones del bot de Telegram: readiness, eliminar/modificar entreno, perfil y menú. */
+import { INGREDIENT_WEIGHT_RULE } from "./nutrition-rules";
 import { telegramSend } from "./telegram-api.server";
 import { MealSchema, PROFILE_LABELS } from "./telegram-schemas.server";
 
@@ -287,7 +288,7 @@ Petición del ciclista: "${analysis.meal_request || text}"
 Perfil: peso ${p.weight_kg ?? 70}kg · objetivo ${p.nutrition_goal} · preferencias: ${p.dietary_preferences || "ninguna"}
 Entreno de hoy: ${todayMenu.entrenamiento ?? "n/a"}
 Comida original (JSON): ${JSON.stringify(original)}
-Incluye cantidades en gramos en cada ingrediente. TODO en ESPAÑOL.`,
+Incluye cantidades en gramos en cada ingrediente. ${INGREDIENT_WEIGHT_RULE} TODO en ESPAÑOL.`,
       },
     ],
     MealSchema,
