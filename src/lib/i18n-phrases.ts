@@ -1,5 +1,11 @@
 /* Traducciones por frase original en castellano: [ca, fr, en, de]. */
 export const PHRASES: Record<string, [string, string, string, string]> = {
+  "Los ingredientes se pesan en crudo, salvo los marcados como «(cocido)». Las calorías de cada plato se calculan con ese peso.": [
+    "Els ingredients es pesen en cru, tret dels marcats com a «(cocido)». Les calories de cada plat es calculen amb aquest pes.",
+    "Les ingrédients se pèsent crus, sauf ceux indiqués « (cocido) ». Les calories de chaque plat sont calculées avec ce poids.",
+    "Ingredients are weighed raw, except those marked “(cocido)” (cooked). Each dish's calories are calculated from that weight.",
+    "Zutaten werden roh gewogen, außer den mit „(cocido)“ (gekocht) markierten. Die Kalorien jedes Gerichts werden mit diesem Gewicht berechnet.",
+  ],
   "Continuidad semanal": ["Continuïtat setmanal", "Continuité hebdomadaire", "Weekly continuity", "Wochenübergreifende Planung"],
   "No se registró el contexto de sesiones anteriores al crear este entrenamiento.": ["No es va registrar el context de sessions anteriors en crear aquest entrenament.", "Le contexte des séances précédentes n'a pas été enregistré lors de la création de cet entraînement.", "Previous-session context was not recorded when this workout was created.", "Der Kontext vorheriger Einheiten wurde bei der Erstellung dieses Trainings nicht gespeichert."],
   "Consumo mensual global y por usuario.": ["Consum mensual global i per usuari.", "Consommation mensuelle globale et par utilisateur.", "Global and per-user monthly usage.", "Monatlicher Verbrauch insgesamt und pro Nutzer."],

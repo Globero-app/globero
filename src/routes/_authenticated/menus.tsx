@@ -203,6 +203,11 @@ function MenusPage() {
         </button>
       </div>
 
+      {(weeks.data ?? []).length > 0 && (
+        <p className="rounded-lg border border-border bg-secondary px-3 py-2 text-xs text-muted-foreground" data-testid="raw-weight-note">
+          {tr("Los ingredientes se pesan en crudo, salvo los marcados como «(cocido)». Las calorías de cada plato se calculan con ese peso.")}
+        </p>
+      )}
       {(weeks.data ?? []).map((w: any) => {
         const plan = w.plan as any;
         const isOpen = open === w.id;
