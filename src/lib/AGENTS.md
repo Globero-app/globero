@@ -1,1 +1,2 @@
 - Every meal-generating prompt (weekly plan, swap, Telegram) includes INGREDIENT_WEIGHT_RULE from `nutrition-rules.ts`: raw-weight labels and kcal summed from ingredients must not diverge.
+- Client-generated file downloads go through `file-download.ts`: generic binary MIME in browsers (Chrome Android keeps unknown extensions), Documents/Globero with share fallback in native Capacitor.
