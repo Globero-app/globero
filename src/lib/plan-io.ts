@@ -1,3 +1,4 @@
+import { saveFileNow } from "@/lib/file-download";
 /** Import/export de planes de entrenamiento (CSV y ZWO). Módulo client-safe. */
 
 export type PlanRow = {
@@ -157,13 +158,6 @@ export function parseZwo(xml: string, fallbackName: string): ImportSession | nul
 }
 
 export function downloadText(content: string, filename: string, mime: string) {
-  const blob = new Blob([content], { type: mime });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
+  void mime;
+  saveFileNow(content, filename);
 }

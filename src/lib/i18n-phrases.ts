@@ -1141,6 +1141,8 @@ export const PHRASES: Record<string, [string, string, string, string]> = {
     "Download .zwo (Zwift)",
     "Download .zwo (Zwift)"
   ],
+  "Guardado en": ["Desat a", "Enregistré dans", "Saved to", "Gespeichert in"],
+  "No se pudo guardar el archivo": ["No s'ha pogut desar el fitxer", "Impossible d'enregistrer le fichier", "Could not save the file", "Datei konnte nicht gespeichert werden"],
   "GPX descargado en": ["GPX descarregat a", "GPX téléchargé dans", "GPX downloaded to", "GPX heruntergeladen nach"],
   "Compartir GPX": ["Comparteix GPX", "Partager le GPX", "Share GPX", "GPX teilen"],
   "Descarga del GPX iniciada": ["Descàrrega del GPX iniciada", "Téléchargement du GPX lancé", "GPX download started", "GPX-Download gestartet"],

@@ -1,3 +1,4 @@
+import { saveFileNow } from "@/lib/file-download";
 // Minimal FIT file encoder for Workout files.
 // Supports: file_id, workout, workout_step (power/HR/cadence/open targets).
 // Reference: Garmin FIT SDK Profile.
@@ -202,13 +203,5 @@ export function encodeWorkoutFit(wk: FitWorkout): Uint8Array {
 
 export function downloadFit(workout: FitWorkout, filename: string) {
   const bytes = encodeWorkoutFit(workout);
-  const blob = new Blob([bytes.buffer as ArrayBuffer], { type: "application/octet-stream" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename.endsWith(".fit") ? filename : `${filename}.fit`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
+  saveFileNow(bytes.buffer as ArrayBuffer, filename.endsWith(".fit") ? filename : `${filename}.fit`);
 }

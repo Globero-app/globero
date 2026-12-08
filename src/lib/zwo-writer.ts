@@ -1,3 +1,4 @@
+import { saveFileNow } from "@/lib/file-download";
 // Zwift / TrainingPeaks .zwo workout writer.
 // Reference: https://github.com/h4l/zwift-workout-file-reference
 
@@ -96,13 +97,5 @@ export function encodeZwo(wk: ZwoWorkout, ftp: number): string {
 
 export function downloadZwo(workout: ZwoWorkout, ftp: number, filename: string) {
   const xml = encodeZwo(workout, ftp);
-  const blob = new Blob([xml], { type: "application/xml" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename.endsWith(".zwo") ? filename : `${filename}.zwo`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
+  saveFileNow(xml, filename.endsWith(".zwo") ? filename : `${filename}.zwo`);
 }

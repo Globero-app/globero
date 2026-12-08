@@ -1,3 +1,4 @@
+import { saveFileNow } from "@/lib/file-download";
 import type { CalendarEvent } from "./calendar.functions";
 
 function pad(n: number) { return String(n).padStart(2, "0"); }
@@ -47,13 +48,5 @@ export function buildIcs(events: CalendarEvent[]): string {
 }
 
 export function downloadIcs(filename: string, events: CalendarEvent[]) {
-  const blob = new Blob([buildIcs(events)], { type: "text/calendar;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename.endsWith(".ics") ? filename : `${filename}.ics`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
+  saveFileNow(buildIcs(events), filename.endsWith(".ics") ? filename : `${filename}.ics`);
 }
