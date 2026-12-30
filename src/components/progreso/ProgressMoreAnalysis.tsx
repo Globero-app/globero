@@ -27,7 +27,7 @@ function tsbLabel(tsb: number) {
 
 function Kpi({ label, value, sub }: { label: string; value: number | string; sub?: string }) {
   return (
-    <div className="rounded-3xl border bg-surface p-4 sm:p-5">
+    <div className="min-w-0 rounded-3xl border bg-surface p-4 sm:p-5">
       <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</p>
       <p className="mt-1 font-display text-3xl font-bold">{value}</p>
       {sub && <p className="text-[11px] text-muted-foreground line-clamp-2">{sub}</p>}
@@ -56,22 +56,22 @@ export function ProgressMoreAnalysis({ d, threshold }: { d: any; threshold?: Thr
   const ctlDelta = d?.ctl_30d_ago != null ? Math.round((d.current.ctl - d.ctl_30d_ago) * 10) / 10 : null;
 
   return (
-    <details className="group rounded-3xl border bg-surface" data-testid="more-analysis">
+    <details className="group min-w-0 rounded-3xl border bg-surface" data-testid="more-analysis">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 font-display text-lg font-bold sm:p-5">
         <span>{tr("Más análisis")}</span>
         <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
       </summary>
-      <div className="grid gap-4 p-4 pt-0 sm:p-5 sm:pt-0 lg:grid-cols-2">
-        <div className="grid grid-cols-2 gap-3 lg:col-span-2 lg:grid-cols-4">
+      <div className="grid min-w-0 grid-cols-1 gap-4 p-4 pt-0 sm:p-5 sm:pt-0 lg:grid-cols-2">
+        <div className="grid min-w-0 grid-cols-2 gap-3 lg:col-span-2 lg:grid-cols-4">
           <Kpi label={tr("Fitness (CTL)")} value={Math.round(d.current.ctl)} sub={ctlDelta != null ? `${ctlDelta >= 0 ? "+" : ""}${ctlDelta} ${tr("en 30 días")}` : tr("42 días")} />
           <Kpi label={tr("Fatiga (ATL)")} value={Math.round(d.current.atl)} sub={tr("7 días")} />
           <Kpi label={tr("Forma (TSB)")} value={Math.round(d.current.tsb)} sub={`${tsbLabel(d.current.tsb)}${d.tsb_month_delta != null ? ` · ${d.tsb_month_delta > 0 ? "+" : ""}${Number(d.tsb_month_delta).toLocaleString(activeLang(), { maximumFractionDigits: 1 })} ${tr("vs. mes anterior")}` : ""}`} />
           <Kpi label={tr("Actividades")} value={d.records.activities_12m} sub={tr("últimos 12 meses")} />
         </div>
 
-        <div className="lg:col-span-2"><FtpHistoryChart history={d.ftp_history ?? []} weightKg={d.weight_kg ?? null} /></div>
+        <div className="min-w-0 lg:col-span-2"><FtpHistoryChart history={d.ftp_history ?? []} weightKg={d.weight_kg ?? null} /></div>
 
-        <section className="rounded-xl border bg-surface p-5">
+        <section className="min-w-0 rounded-xl border bg-surface p-5">
           <h2 className="font-display text-lg font-bold uppercase">{tr("Carga semanal (TSS)")}</h2>
           <div className="mt-4 -ml-4 h-56">
             <ResponsiveContainer width="100%" height="100%">
@@ -86,7 +86,7 @@ export function ProgressMoreAnalysis({ d, threshold }: { d: any; threshold?: Thr
           </div>
         </section>
 
-        <section className="rounded-xl border bg-surface p-5">
+        <section className="min-w-0 rounded-xl border bg-surface p-5">
           <h2 className="font-display text-lg font-bold uppercase">{tr("Prescrito vs ejecutado")}</h2>
           <p className="mt-1 text-xs text-muted-foreground">
             {tr("TSS planificado frente al realmente ejecutado y % de sesiones completadas por semana.")}
@@ -108,7 +108,7 @@ export function ProgressMoreAnalysis({ d, threshold }: { d: any; threshold?: Thr
           </div>
         </section>
 
-        <section className="rounded-xl border bg-surface p-5">
+        <section className="min-w-0 rounded-xl border bg-surface p-5">
           <h2 className="font-display text-lg font-bold uppercase">{tr("Tiempo en zonas (8 semanas)")}</h2>
           <div className="mt-4 -ml-4 h-56">
             <ResponsiveContainer width="100%" height="100%">
@@ -127,7 +127,7 @@ export function ProgressMoreAnalysis({ d, threshold }: { d: any; threshold?: Thr
           const last = acwrData[acwrData.length - 1]?.acwr as number | null;
           const zone = last == null ? null : last < 0.8 ? { t: tr("Carga baja: riesgo de desentrenamiento"), c: "text-primary" } : last <= 1.3 ? { t: tr("Zona óptima"), c: "text-primary" } : last <= 1.5 ? { t: tr("Precaución: aumento rápido de carga"), c: "text-brand" } : { t: tr("Riesgo alto de lesión o sobrecarga"), c: "text-destructive" };
           return (
-            <section className="rounded-xl border bg-surface p-5">
+            <section className="min-w-0 rounded-xl border bg-surface p-5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 className="font-display text-lg font-bold uppercase">{tr("Monitorización ACWR")}</h2>
                 {last != null && zone && <p className={`text-sm font-semibold ${zone.c}`}>{last.toFixed(2)} · {zone.t}</p>}
@@ -152,7 +152,7 @@ export function ProgressMoreAnalysis({ d, threshold }: { d: any; threshold?: Thr
         })()}
 
         {readinessData.length > 0 && (
-          <section className="rounded-xl border bg-surface p-5">
+          <section className="min-w-0 rounded-xl border bg-surface p-5">
             <h2 className="font-display text-lg font-bold uppercase">{tr("Readiness medio semanal")}</h2>
             <div className="mt-4 -ml-4 h-48">
               <ResponsiveContainer width="100%" height="100%">
@@ -168,7 +168,7 @@ export function ProgressMoreAnalysis({ d, threshold }: { d: any; threshold?: Thr
           </section>
         )}
 
-        <section className="rounded-xl border bg-surface p-5 lg:col-span-2">
+        <section className="min-w-0 rounded-xl border bg-surface p-5 lg:col-span-2">
           <h2 className="flex items-center gap-2 font-display text-lg font-bold uppercase">
             <Zap className="size-4 text-primary" /> {tr("Récords de potencia (12 meses)")}
           </h2>
@@ -211,9 +211,9 @@ export function ProgressMoreAnalysis({ d, threshold }: { d: any; threshold?: Thr
           </div>
         </section>
 
-        {threshold && <div className="lg:col-span-2"><ThresholdCard status={threshold} /></div>}
+        {threshold && <div className="min-w-0 lg:col-span-2"><ThresholdCard status={threshold} /></div>}
 
-        <p className="text-xs text-muted-foreground lg:col-span-2">
+        <p className="min-w-0 text-xs text-muted-foreground lg:col-span-2">
           {tr("¿Quieres ajustar la sesión de hoy? Hazlo desde el")} <Link to="/app" className="text-primary hover:underline">{tr("panel")}</Link>.
         </p>
       </div>
