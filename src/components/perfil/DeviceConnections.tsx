@@ -146,7 +146,7 @@ function GarminPairing() {
     );
   }
 
-  const valid = /^[A-Z0-9]{4}$/.test(code);
+  const valid = /^[A-Z0-9]{6}$/.test(code);
   const msg: Record<string, { t: string; c: string }> = {
     success: { t: tr("¡Dispositivo vinculado correctamente!"), c: "text-primary" },
     expired: { t: tr("El código ha expirado. Genera uno nuevo en tu Garmin."), c: "text-destructive" },
@@ -166,15 +166,15 @@ function GarminPairing() {
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-muted-foreground">{tr("Introduce el código de 4 caracteres que aparece en la pantalla de tu Garmin.")}</p>
-      <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-[8rem_minmax(0,1fr)]">
+      <p className="text-sm text-muted-foreground">{tr("Introduce el código de 6 caracteres que aparece en la pantalla de tu Garmin.")}</p>
+      <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-[12rem_minmax(0,1fr)]">
         <input
           value={code}
-          onChange={(e) => { setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4)); if (state !== "loading") setState("idle"); }}
+          onChange={(e) => { setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6)); if (state !== "loading") setState("idle"); }}
           onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); handleClaim(); } }}
-          maxLength={4}
+          maxLength={6}
           autoComplete="off"
-          placeholder="AB12"
+          placeholder="AB12CD"
           aria-label={tr("Código de vinculación")}
           className={`w-full min-w-0 text-center font-mono text-xl tracking-[0.4em] uppercase bg-background border rounded-lg px-3 py-2 ${state === "invalid" || state === "expired" || state === "error" ? "border-destructive" : state === "success" ? "border-primary" : "border-border"}`}
         />

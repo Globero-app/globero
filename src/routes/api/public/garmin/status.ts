@@ -10,7 +10,7 @@ export const Route = createFileRoute("/api/public/garmin/status")({
         const deviceId = url.searchParams.get("device_id");
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         if (code) {
-          if (!/^[A-Z0-9]{4}$/.test(code)) return json({ error: "invalid_code" }, 400);
+          if (!/^[A-Z0-9]{6}$/.test(code)) return json({ error: "invalid_code" }, 400);
           const { data } = await supabaseAdmin.from("garmin_pairing_codes").select("user_id, expires_at").eq("pairing_code", code).maybeSingle();
           if (data?.user_id) return json({ status: "linked", linked: true });
           if (!data || new Date(data.expires_at).getTime() < Date.now()) return json({ status: "expired", linked: false });

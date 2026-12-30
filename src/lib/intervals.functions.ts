@@ -93,7 +93,9 @@ export const intervalsSyncActivities = createServerFn({ method: "POST" })
     }
     try {
       const { syncMissingPowerPeaks } = await import("./power-peaks.server");
-      await syncMissingPowerPeaks(supabase, userId, { limit: 15, sinceDays: 90 });
+      // Los récords solo los escribe el servidor (el usuario no puede editarlos); userId viene de la sesión verificada.
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      await syncMissingPowerPeaks(supabaseAdmin, userId, { limit: 15, sinceDays: 90 });
     } catch (e) {
       console.error("power-peaks-sync", e);
     }

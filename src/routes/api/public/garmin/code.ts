@@ -11,8 +11,7 @@ async function handle(request: Request) {
   if (!deviceIdOk(deviceId)) return json({ error: "invalid_device_id" }, 400);
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   await supabaseAdmin.from("garmin_pairing_codes").delete().lt("expires_at", new Date().toISOString());
-  // Un único código pendiente por dispositivo y tope global de códigos sin reclamar.
-  await supabaseAdmin.from("garmin_pairing_codes").delete().eq("garmin_device_id", deviceId).is("user_id", null);
+  // No se borran códigos pendientes por dispositivo: quien conozca un device_id no puede anular una vinculación ajena.
   const { count: pending } = await supabaseAdmin.from("garmin_pairing_codes").select("id", { count: "exact", head: true }).is("user_id", null);
   if ((pending ?? 0) >= 200) return json({ error: "unavailable" }, 503);
   const expires_at = new Date(Date.now() + 600_000).toISOString();

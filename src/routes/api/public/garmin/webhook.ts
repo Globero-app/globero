@@ -15,6 +15,7 @@ export const Route = createFileRoute("/api/public/garmin/webhook")({
         }
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { garminTokenFor, storeGarminActivities } = await import("@/lib/devices.server");
+        const { isGarminActivityCallback } = await import("@/lib/garmin-callback");
 
         for (const d of (body?.deregistrations ?? []) as any[]) {
           if (!d?.userId || !/^[A-Za-z0-9_-]{1,64}$/.test(String(d.userId))) continue;
@@ -34,8 +35,8 @@ export const Route = createFileRoute("/api/public/garmin/webhook")({
         for (const p of pings) {
           try {
             if (!p?.userId || !p?.callbackURL || !/^[A-Za-z0-9_-]{1,64}$/.test(String(p.userId))) continue;
+            if (!isGarminActivityCallback(p.callbackURL)) continue;
             const cb = new URL(p.callbackURL);
-            if (cb.protocol !== "https:" || cb.hostname !== "apis.garmin.com") continue;
             const token = await garminTokenFor(supabaseAdmin, String(p.userId));
             if (!token) continue;
             const r = await fetch(cb.toString(), { headers: { Authorization: `Bearer ${token}` } });

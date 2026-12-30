@@ -31,5 +31,7 @@ export const deactivateMyAccount = createServerFn({ method: "POST" })
       .eq("id", userId);
     if (error) throw new Error(error.message);
     await supabase.from("push_subscriptions").delete().eq("user_id", userId);
+    // La baja corta también el enlace público de cualquier baliza en curso.
+    await supabase.from("safety_beacons").update({ status: "ended", ended_at: new Date().toISOString() }).eq("user_id", userId).is("ended_at", null);
     return { ok: true };
   });

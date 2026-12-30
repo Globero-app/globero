@@ -1,5 +1,6 @@
 /** Cliente servidor para la API de Intervals.icu */
 import { workoutPowerSteps } from "./workout-power";
+import { intervalsEventId } from "./intervals-event-id";
 
 const BASE = "https://intervals.icu/api/v1";
 
@@ -279,7 +280,7 @@ export async function syncWorkoutEvent(
   if (!creds) return null;
   const date = workout?.plan?.scheduled_date;
   if (!date) return null;
-  const existing = workout?.plan?.intervals_event_id ? String(workout.plan.intervals_event_id) : null;
+  const existing = intervalsEventId(workout?.plan?.intervals_event_id);
   const refs: ZoneRefs = {
     ftp: profile?.ftp ?? null,
     lthr: profile?.lthr ?? null,
@@ -324,7 +325,7 @@ export async function removeWorkoutEvent(
   } catch (e) {
     console.error("device delete error", e);
   }
-  const eventId = workout?.plan?.intervals_event_id;
+  const eventId = intervalsEventId(workout?.plan?.intervals_event_id);
   if (!eventId) return;
   const { data: profile } = await supabase
     .from("profiles")
@@ -334,7 +335,7 @@ export async function removeWorkoutEvent(
   const creds = credsFromProfile(profile);
   if (!creds) return;
   try {
-    await intervalsDeleteEvent(creds, String(eventId));
+    await intervalsDeleteEvent(creds, eventId);
   } catch (e) {
     console.error("intervals delete error", e);
     if (options.strict) throw e;

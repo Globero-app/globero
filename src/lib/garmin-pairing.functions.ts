@@ -18,7 +18,7 @@ export const getGarminDevice = createServerFn({ method: "GET" })
 
 export const claimGarminCode = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: { code: string }) => z.object({ code: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{4}$/) }).parse(i))
+  .inputValidator((i: { code: string }) => z.object({ code: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{6}$/) }).parse(i))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row } = await supabaseAdmin

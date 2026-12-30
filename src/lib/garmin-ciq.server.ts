@@ -1,8 +1,9 @@
 // Utilidades para la app Garmin Connect IQ (solo servidor).
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sin O/0/I/1
 
+export const PAIRING_CODE_LENGTH = 6;
 export function randomCode(): string {
-  const b = new Uint8Array(4);
+  const b = new Uint8Array(PAIRING_CODE_LENGTH);
   crypto.getRandomValues(b);
   return Array.from(b, (x) => ALPHABET[x % ALPHABET.length]).join("");
 }
