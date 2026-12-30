@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Menú móvil: «Más» abre el mismo menú completo que el botón superior; la pantalla de inicio ya no intercepta toques durante su animación. Verificado a 390 px con sesión simulada, menú completo visible y sin errores; cuenta real y publicación pendientes.
+
 - [x] Nutrición: cabecera con cubiertos, selector Lun–Dom, comidas desplegables con icono y foto inferior, mosaico Hidratación/Durante la salida, ola decorativa con objetivo y aviso de 70 kg, y accesos secundarios al final; sin Pre-entreno ni registro de consumo. Seis comprobaciones con menú simulado en escritorio/móvil, sin desbordamiento horizontal; cuenta real y publicación pendientes.
 
 - [x] Progreso: selector 4 sem/3 meses/6 meses sobre PMC, cuatro tarjetas con minigráficos (FTP y W/kg con evolución; distancia y desnivel anuales con barras mensuales), curva con chips y tabla lateral, último test compacto y todos los gráficos secundarios plegados en Más análisis. Resumen semanal intacto. Ocho comprobaciones móvil/escritorio con datos simulados, 387 pruebas y compilación correctas. «Más análisis» corregido para caber sin desplazamiento horizontal a 320 y 390 px con todos los gráficos desplegados. Cuenta real y publicación pendientes.
