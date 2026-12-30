@@ -65,8 +65,8 @@ export function WeeklySummary() {
       {q.isLoading ?
       <Skeleton className="h-64 w-full rounded-xl" /> :
       !d ? null :
-      <>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="flex flex-wrap gap-4 [&>*]:min-w-0 [&>*]:grow [&>*]:basis-full lg:[&>*]:basis-[calc(50%-0.5rem)]">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:basis-full!">
             <Kpi label={tr("Kilómetros")} value={d.current?.km ?? 0} unit="km" now={d.current?.km ?? 0} prev={d.previous?.km ?? null} avg={d.avg4?.km ?? null} />
             <Kpi label={tr("Horas")} value={d.current?.hours ?? 0} unit="h" now={d.current?.hours ?? 0} prev={d.previous?.hours ?? null} avg={d.avg4?.hours ?? null} />
             <Kpi label={tr("Vatios medios")} value={d.current?.avg_watts ?? "—"} unit="W" now={d.current?.avg_watts ?? null} prev={d.previous?.avg_watts ?? null} avg={d.avg4?.avg_watts ?? null} />
@@ -107,9 +107,9 @@ export function WeeklySummary() {
             </div>
           </section>
 
-          <FtpHistoryChart history={((ftpQ.data as any)?.items ?? []) as any} />
+          <div className="lg:basis-full!"><FtpHistoryChart history={((ftpQ.data as any)?.items ?? []) as any} /></div>
 
-          <section className="bg-surface border rounded-xl p-4 sm:p-5">
+          <section className="bg-surface border rounded-xl p-4 sm:p-5 lg:basis-full!">
             <h2 className="font-display text-lg font-bold uppercase">{tr("Detalle por semana")}</h2>
             <div className="overflow-x-auto mt-3">
               <table className="w-full text-sm min-w-[520px]">
@@ -140,7 +140,7 @@ export function WeeklySummary() {
               </table>
             </div>
           </section>
-        </>
+        </div>
       }
     </div>);
 

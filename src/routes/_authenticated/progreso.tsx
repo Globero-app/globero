@@ -119,15 +119,15 @@ function ProgresoPage() {
       {q.isLoading ?
       <Skeleton className="h-72 w-full rounded-xl" /> :
       !d ? null :
-      <>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="flex flex-wrap gap-4 [&>*]:min-w-0 [&>*]:grow [&>*]:basis-full lg:[&>*]:basis-[calc(50%-0.5rem)]">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:basis-full!">
             <Kpi label={tr("Fitness (CTL)")} value={Math.round(d.current.ctl)} sub={ctlDelta != null ? `${ctlDelta >= 0 ? "+" : ""}${ctlDelta} ${tr("en 30 días")}` : tr("42 días")} />
             <Kpi label={tr("Fatiga (ATL)")} value={Math.round(d.current.atl)} sub={tr("7 días")} />
             <Kpi label={tr("Forma (TSB)")} value={Math.round(d.current.tsb)} sub={tsbLabel(d.current.tsb)} />
             <Kpi label={tr("Actividades")} value={d.records.activities_12m} sub={tr("últimos 12 meses")} />
           </div>
 
-          <section className="bg-surface border rounded-xl p-4 sm:p-5">
+          <section className="bg-surface border rounded-xl p-4 sm:p-5 lg:basis-full!">
             <h2 className="font-display text-lg font-bold uppercase flex items-center gap-2">
               <TrendingUp className="size-4 text-primary" /> {tr("PMC · Gestión del rendimiento")}
             </h2>
@@ -169,7 +169,7 @@ function ProgresoPage() {
             </p>
           </section>
 
-          <FtpHistoryChart history={d.ftp_history ?? []} weightKg={d.weight_kg ?? null} />
+          <div className="lg:basis-full!"><FtpHistoryChart history={d.ftp_history ?? []} weightKg={d.weight_kg ?? null} /></div>
 
           <section className="bg-surface border rounded-xl p-5">
             <h2 className="font-display text-lg font-bold uppercase">{tr("Carga semanal (TSS)")}</h2>
@@ -267,7 +267,7 @@ function ProgresoPage() {
             </section>
         }
 
-          <section className="bg-surface border rounded-xl p-5">
+          <section className="bg-surface border rounded-xl p-5 lg:basis-full!">
             <h2 className="font-display text-lg font-bold uppercase flex items-center gap-2">
               <Zap className="size-4 text-primary" /> {tr("Curva de potencia (mean-max, 12 meses)")}
             </h2>
@@ -299,7 +299,7 @@ function ProgresoPage() {
           }
           </section>
 
-          <section className="bg-surface border rounded-xl p-5">
+          <section className="bg-surface border rounded-xl p-5 lg:basis-full!">
             <h2 className="font-display text-lg font-bold uppercase flex items-center gap-2">
               <Zap className="size-4 text-primary" /> {tr("Récords de potencia (12 meses)")}
             </h2>
@@ -342,10 +342,10 @@ function ProgresoPage() {
             </div>
           </section>
 
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-muted-foreground lg:basis-full!">
             {tr("¿Quieres ajustar la sesión de hoy? Hazlo desde el")} <Link to="/app" className="text-primary hover:underline">{tr("panel")}</Link>.
           </p>
-        </>
+        </div>
       }
       </>}
     </div>);

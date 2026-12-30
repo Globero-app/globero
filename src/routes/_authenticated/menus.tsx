@@ -63,8 +63,8 @@ function NutritionPage() {
       {view && <Button asChild variant="ghost" size="sm" className="mb-3"><Link to="/menus" search={{ view: undefined }}><ArrowLeft />{backLabel}</Link></Button>}
       <h1 className="font-display text-3xl font-bold uppercase">{t("nav.nutrition")}</h1>
     </div>
-    {!view ? <div className="grid min-w-0 gap-4 md:grid-cols-3">
-      {options.map(({ view: target, label, icon: Icon }) => <Button key={target} asChild variant="outline" className="h-auto min-w-0 justify-start whitespace-normal rounded-lg bg-surface p-5 text-left hover:border-primary/50">
+    {!view ? <div className="grid min-w-0 grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 [&>*:first-child]:col-span-2 md:[&>*:first-child]:col-span-1">
+      {options.map(({ view: target, label, icon: Icon }) => <Button key={target} asChild variant="outline" className="h-auto min-h-28 min-w-0 justify-start whitespace-normal rounded-xl bg-surface p-5 text-left hover:border-primary/50">
         <Link to="/menus" search={{ view: target }}>
           <Icon className="!size-7 text-primary" />
           <span className="min-w-0 flex-1 break-words font-display text-base font-bold">{label}</span>
@@ -236,7 +236,7 @@ function MenusPage() {
                     <p className="text-[11px] font-mono text-muted-foreground">
                       {Math.round(d.objetivo_calorias_kcal)} {tr("kcal ·")} {Math.round(d.objetivo_carbohidratos_g)} {tr("g CHO ·")} {Math.round(d.objetivo_proteinas_g)} {tr("g prot.")} 
                 </p>
-                    <div className="grid md:grid-cols-2 gap-2">
+                    <div className="grid md:grid-cols-2 2xl:grid-cols-3 gap-2">
                       {MEALS.map((m) => {
                     const meal = d[m.key];
                     if (!meal) return null;

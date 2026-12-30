@@ -89,8 +89,10 @@ function EntrenamientosPage() {
         <h1 className="font-display text-2xl sm:text-4xl font-bold uppercase tracking-tight">{t("nav.workouts")}</h1>
       </div>
 
-      <TrainingLoadCard />
-      <ThresholdsSection />
+      <div className="grid gap-4 items-start lg:grid-cols-2 empty:hidden [&>*]:min-w-0 lg:[&>*:only-child]:col-span-2">
+        <TrainingLoadCard />
+        <ThresholdsSection />
+      </div>
 
       <RescheduleProposals />
 
@@ -177,6 +179,7 @@ function EntrenamientosPage() {
                   </p>
                 </div>
               }
+              <div className="grid gap-3 items-start xl:grid-cols-2 [&>*]:min-w-0">
               {list.map((w: any) =>
               <WorkoutCard
                 key={w.id}
@@ -229,6 +232,7 @@ function EntrenamientosPage() {
                 }} />
 
               )}
+              </div>
             </>);
 
         })()}

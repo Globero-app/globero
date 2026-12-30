@@ -181,10 +181,9 @@ function Dashboard() {
       <TodayPanel />
 
       {/* Countdown + Form */}
-      {(next || (acts.data?.length ?? 0) > 0) &&
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4 [&>*]:min-w-0">
           {next &&
-        <div className="bg-accent text-accent-foreground border border-accent rounded-xl p-6">
+        <div className="col-span-2 lg:row-span-3 flex flex-col justify-center bg-accent text-accent-foreground border border-accent rounded-xl p-6">
               <div className="flex items-center justify-between mb-3">
                 <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-accent-foreground/60 flex items-center gap-2">
                   <Timer className="size-3.5 text-primary" /> {tr("Cuenta atrás")} 
@@ -211,7 +210,8 @@ function Dashboard() {
             </div>
         }
 
-          <div className="bg-surface border rounded-xl p-6">
+          {(next || (acts.data?.length ?? 0) > 0) &&
+          <div className={`col-span-2 ${next ? "" : "lg:col-span-4"} bg-surface border rounded-xl p-6`}>
             <div className="flex items-center justify-between mb-3">
               <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-muted-foreground flex items-center gap-2">
                 <Heart className="size-3.5 text-primary" /> {tr("Estado de forma")} 
@@ -232,12 +232,9 @@ function Dashboard() {
             <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-4"> {tr("Carga")} 
             {ctl.toFixed(0)} {tr("· Fatiga")} {atl.toFixed(0)}
             </p>
-          </div>
-        </div>
-      }
+          </div>}
 
-      {/* Stats row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {/* Stats */}
         <StatCard label={tr("Próxima cita")} value={next?.name ?? "—"} sub={next ? `en ${daysToNext}d` : "Sin competiciones"} icon={Trophy} accent />
         <StatCard label={tr("Carga (CTL)")} value={ctl > 0 ? ctl.toFixed(0) : "—"} sub="42 días" icon={Flame} />
         <StatCard label={tr("Actividades")} value={String(acts.data?.length ?? 0)} sub="últimas sincronizadas" icon={Activity} />
