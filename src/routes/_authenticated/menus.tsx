@@ -72,8 +72,8 @@ function NutritionPage() {
       </div>
     </div>
     {!view && <NutritionToday />}
-    {!view ? <div className="grid min-w-0 grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 [&>*:first-child]:col-span-2 md:[&>*:first-child]:col-span-1">
-      {options.map(({ view: target, label, icon: Icon }) => <Button key={target} asChild variant="outline" className="h-auto min-h-20 min-w-0 justify-start whitespace-normal rounded-2xl bg-surface/60 p-4 text-left hover:border-primary/50">
+    {!view ? <div className="grid min-w-0 gap-3 md:gap-4">
+      {options.map(({ view: target, label, icon: Icon }) => <Button key={target} asChild variant="outline" className="h-auto min-h-20 w-full min-w-0 justify-start whitespace-normal rounded-2xl bg-surface/60 p-4 text-left hover:border-primary/50">
         <Link to="/menus" search={{ view: target }}>
           <Icon className="!size-5 shrink-0 text-primary" />
           <span className="min-w-0 flex-1 break-words font-display text-sm font-bold">{label}</span>
