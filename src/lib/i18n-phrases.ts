@@ -1,5 +1,12 @@
 /* Traducciones por frase original en castellano: [ca, fr, en, de]. */
 export const PHRASES: Record<string, [string, string, string, string]> = {
+  "Más análisis": ["Més anàlisis", "Plus d’analyses", "More analysis", "Weitere Analysen"],
+  "4 sem": ["4 set", "4 sem", "4 wk", "4 Wo."],
+  "3 meses": ["3 mesos", "3 mois", "3 months", "3 Monate"],
+  "6 meses": ["6 mesos", "6 mois", "6 months", "6 Monate"],
+  "Último test de umbral": ["Últim test de llindar", "Dernier test de seuil", "Latest threshold test", "Letzter Schwellentest"],
+  "Curva de potencia": ["Corba de potència", "Courbe de puissance", "Power curve", "Leistungskurve"],
+  "Periodo": ["Període", "Période", "Period", "Zeitraum"],
   "Carga semanal": ["Càrrega setmanal", "Charge hebdomadaire", "Weekly load", "Wochenbelastung"],
   "Sin objetivo semanal": ["Sense objectiu setmanal", "Pas d'objectif hebdomadaire", "No weekly target", "Kein Wochenziel"],
   "Pendiente": ["Pendent", "En attente", "Pending", "Ausstehend"],

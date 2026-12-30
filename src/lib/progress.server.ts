@@ -51,6 +51,39 @@ export function annualActivityTotals(activities: any[], todayISO: string): Annua
   };
 }
 
+export interface MonthlyActivityTotals {
+  month: string;
+  distance_km: number;
+  elevation_m: number;
+}
+
+/** Barras mensuales del año natural usando las actividades ya cargadas para Progreso. */
+export function monthlyActivityTotals(activities: any[], todayISO: string): MonthlyActivityTotals[] {
+  const year = Number(todayISO.slice(0, 4));
+  const currentMonth = Number(todayISO.slice(5, 7));
+  const rows = Array.from({ length: currentMonth }, (_, index) => ({
+    month: `${year}-${String(index + 1).padStart(2, "0")}`,
+    distanceM: 0,
+    elevationM: 0,
+  }));
+  for (const activity of activities) {
+    const date = String(activity?.start_date ?? "");
+    if (!date.startsWith(`${year}-`)) continue;
+    const month = Number(date.slice(5, 7));
+    if (month < 1 || month > currentMonth) continue;
+    const row = rows[month - 1]!;
+    const distance = Number(activity?.distance);
+    const elevation = Number(activity?.total_elevation_gain);
+    if (Number.isFinite(distance) && distance > 0) row.distanceM += distance;
+    if (Number.isFinite(elevation) && elevation > 0) row.elevationM += elevation;
+  }
+  return rows.map((row) => ({
+    month: row.month,
+    distance_km: Math.round(row.distanceM / 100) / 10,
+    elevation_m: Math.round(row.elevationM),
+  }));
+}
+
 export interface PowerPr {
   key: string;
   label: string;
@@ -325,6 +358,7 @@ export async function buildProgress(supabase: any, userId: string, profile: any)
     tsb_previous_month: previousMonthTsb,
     tsb_month_delta: previousMonthTsb == null ? null : Math.round(((todayPoint?.tsb ?? 0) - previousMonthTsb) * 10) / 10,
     annual: annualActivityTotals(activities, today),
+    annual_monthly: monthlyActivityTotals(activities, today),
     records: {
       longest_km: longest ? Math.round(Number(longest.distance) / 100) / 10 : null,
       longest_name: longest?.name ?? null,
