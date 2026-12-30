@@ -1,5 +1,10 @@
 /* Traducciones por frase original en castellano: [ca, fr, en, de]. */
 export const PHRASES: Record<string, [string, string, string, string]> = {
+  "Carga semanal": ["Càrrega setmanal", "Charge hebdomadaire", "Weekly load", "Wochenbelastung"],
+  "Sin objetivo semanal": ["Sense objectiu setmanal", "Pas d'objectif hebdomadaire", "No weekly target", "Kein Wochenziel"],
+  "Pendiente": ["Pendent", "En attente", "Pending", "Ausstehend"],
+  "Ver acciones de": ["Veure accions de", "Voir les actions de", "View actions for", "Aktionen anzeigen für"],
+  "Ocultar acciones de": ["Ocultar accions de", "Masquer les actions de", "Hide actions for", "Aktionen ausblenden für"],
   "Total del año": ["Total de l'any", "Total de l'année", "Year total", "Jahressumme"],
   "vs. mes anterior": ["vs. mes anterior", "vs. mois précédent", "vs. previous month", "ggü. Vormonat"],
   "Sin datos del mes anterior": ["Sense dades del mes anterior", "Pas de données du mois précédent", "No previous-month data", "Keine Daten aus dem Vormonat"],

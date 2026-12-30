@@ -5,13 +5,16 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/use-auth";
 import { completeWorkout, deleteWorkout, convertWorkoutToTrainer, revertWorkoutToOutdoor, rebalanceWeek } from "@/lib/workouts.functions";
-import { Dumbbell } from "lucide-react";
+import { CalendarDays, Dumbbell, Target } from "lucide-react";
 import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
-import { TrainingLoadCard, ThresholdsSection } from "@/components/entrenamientos/TrainingLoadCard";
+import { ThresholdsSection } from "@/components/entrenamientos/TrainingLoadCard";
 import { WorkoutCard } from "@/components/entrenamientos/WorkoutCard";
 import { WeekZonesCard } from "@/components/entrenamientos/WeekZonesCard";
 import { WorkoutGenerator } from "@/components/entrenamientos/WorkoutGenerator";
+import { WeeklyLoadCard } from "@/components/entrenamientos/WeeklyLoadCard";
+import { CompactWorkoutList, formatWeekChip } from "@/components/entrenamientos/CompactWorkoutList";
+import { nextCompetitionOptions } from "@/lib/competition-target";
 import { RescheduleProposals } from "@/components/entrenamientos/RescheduleProposals";
 import { quickAdjustWorkout } from "@/lib/workout-actions.functions";
 import { useI18n, tr } from "@/lib/i18n";
@@ -83,168 +86,173 @@ function EntrenamientosPage() {
     enabled: !!user
   });
 
+  const competition = useQuery({
+    ...nextCompetitionOptions(supabase, user?.id ?? ""),
+    enabled: !!user,
+  });
+
+  const renderWorkout = (w: any) => (
+    <WorkoutCard
+      w={w}
+      ftp={ftp}
+      refs={{ ftp, lthr, maxHr }}
+      onComplete={async (rpe, notes) => {
+        await complete({ data: { workout_id: w.id, rpe, notes } });
+        toast.success(tr("Entrenamiento marcado como completado"));
+        qc.invalidateQueries({ queryKey: ["workouts"] });
+      }}
+      onDelete={async () => {
+        if (!confirm(tr("¿Eliminar este entrenamiento? La carga de la semana se redistribuirá entre las sesiones pendientes."))) return;
+        const r: any = await del({ data: { workout_id: w.id } });
+        if (r?.rebalanced?.changed) {
+          toast.success(`${tr("Eliminado. Semana redistribuida:")} ${r.rebalanced.workouts.length} ${tr("sesiones ajustadas")}`);
+        }
+        qc.invalidateQueries({ queryKey: ["workouts"] });
+      }}
+      onTrainer={async () => {
+        const r: any = await toTrainer({ data: { workout_id: w.id } });
+        toast.success(r.intervals_synced ? tr("Entrenamiento adaptado a rodillo y actualizado en Intervals.icu") : tr("Entrenamiento adaptado a rodillo"));
+        qc.invalidateQueries({ queryKey: ["workouts"] });
+        qc.invalidateQueries({ queryKey: ["calendar"] });
+      }}
+      onQuick={async (action) => {
+        const r: any = await quick({ data: { workout_id: w.id, action } });
+        if (action === "skip") {
+          toast.success(r?.proposed_date ? tr("Marcado como no realizado. Te proponemos un día libre para reubicarlo.") : tr("Marcado como no realizado. La semana se ha recortado manteniendo las sesiones clave."));
+          qc.invalidateQueries({ queryKey: ["reschedule-proposals"] });
+        } else {
+          toast.success(`${tr("Sesión ajustada a")} ${r?.minutes} min`);
+        }
+        qc.invalidateQueries({ queryKey: ["workouts"] });
+        qc.invalidateQueries({ queryKey: ["calendar"] });
+      }}
+      onOutdoor={async () => {
+        const r: any = await toOutdoor({ data: { workout_id: w.id } });
+        toast.success(r.intervals_synced ? tr("Entrenamiento devuelto a exterior y actualizado en Intervals.icu") : tr("Entrenamiento devuelto a exterior"));
+        qc.invalidateQueries({ queryKey: ["workouts"] });
+        qc.invalidateQueries({ queryKey: ["calendar"] });
+      }}
+    />
+  );
+
   return (
     <div className="flex flex-col gap-5">
-      <div>
-        <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-muted-foreground">{t("workouts.eyebrow")}</p>
-        <h1 className="font-display text-2xl sm:text-4xl font-bold uppercase tracking-tight">{t("nav.workouts")}</h1>
-      </div>
-
-      {!workouts.data?.length && <div className="order-2 grid grid-cols-2 gap-3 [&>*]:min-w-0">
-        <TrainingLoadCard />
-        <WeekZonesCard workouts={workouts.data ?? []} refs={{ ftp, lthr, maxHr }} />
-      </div>}
-      <div className="order-3"><ThresholdsSection /></div>
-
-      <div className="order-3"><RescheduleProposals /></div>
-
-      <div className="order-4"><WorkoutGenerator profile={profile.data} /></div>
-
-      {/* Lista */}
-      <div className="order-1 space-y-3">
-        <div className="flex items-center justify-between gap-3 flex-wrap">
-          <h2 className="font-display text-lg font-bold uppercase">{t("workouts.yours")}</h2>
-          <button
-            type="button"
-            disabled={recalc}
-            onClick={async () => {
-              setRecalc(true);
-              try {
-                const r: any = await rebalance({ data: {} });
-                if (r?.changed) toast.success(`${tr("Semana recalculada:")} ${r.workouts.length} ${tr("sesiones ajustadas")}`);else
-                toast.info(r?.reason === "ya_equilibrada" ? tr("La semana ya está equilibrada") : r?.reason === "no_quedan_sesiones" ? tr("No quedan sesiones pendientes esta semana") : tr("No hay objetivo semanal para recalcular"));
-                qc.invalidateQueries({ queryKey: ["workouts"] });
-                qc.invalidateQueries({ queryKey: ["calendar"] });
-              } catch (e: any) {
-                toast.error(e?.message ?? tr("No se pudo recalcular"));
-              } finally {
-                setRecalc(false);
-              }
-            }}
-            className="px-3 py-1.5 rounded-md border text-xs font-semibold hover:bg-secondary disabled:opacity-50">
-            
-            {recalc ? t("workouts.recalcing") : t("workouts.recalc")}
-          </button>
+      <header className="space-y-3">
+        <div>
+          <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-muted-foreground">{t("workouts.eyebrow")}</p>
+          <h1 className="font-display text-2xl sm:text-4xl font-bold uppercase tracking-tight">{t("nav.workouts")}</h1>
         </div>
-        {workouts.isLoading &&
-        <div className="grid gap-3">
-            {[1, 2, 3].map((i) => <Skeleton key={i} className="h-28 w-full" />)}
-          </div>
-        }
-        {workouts.data?.length === 0 &&
-        <div className="text-center py-12 bg-surface border rounded-xl">
-            <Dumbbell className="size-10 text-muted-foreground mx-auto mb-3" />
-            <p className="text-sm text-muted-foreground">{t("workouts.none")}</p>
-          </div>
-        }
-        {(() => {
-          const all = workouts.data ?? [];
-          if (!all.length) return null;
-          const now = new Date();
-          const dow = now.getDay();
-          const monday = new Date(now);
-          monday.setDate(now.getDate() - (dow === 0 ? 6 : dow - 1));
-          monday.setHours(0, 0, 0, 0);
-          const sunday = new Date(monday);
-          sunday.setDate(monday.getDate() + 7);
-          const refDate = (w: any) => new Date((w.plan as any)?.scheduled_date ?? w.completed_at ?? w.created_at);
-          const inWeek = (w: any) => {const d = refDate(w);return d >= monday && d < sunday;};
-          const isFuture = (w: any) => refDate(w) >= sunday;
-          const groups = {
-            semana: all.filter(inWeek),
-            proximas: all.filter(isFuture),
-            historial: all.filter((w: any) => !inWeek(w) && !isFuture(w))
-          };
-          const list = groups[tab];
-          return (
-            <>
-              <div className="flex gap-1 rounded-lg border bg-surface p-1 w-full sm:w-fit overflow-x-auto">
-                {([
+        <div className="flex flex-wrap gap-2">
+          <span className="inline-flex min-w-0 items-center gap-2 rounded-full border bg-surface px-3 py-2 text-xs font-semibold" data-testid="week-chip">
+            <CalendarDays className="size-4 shrink-0 text-primary" />
+            <span className="truncate">{formatWeekChip()}</span>
+          </span>
+          <span className="inline-flex min-w-0 items-center gap-2 rounded-full border bg-surface px-3 py-2 text-xs font-semibold" data-testid="competition-chip">
+            <Target className="size-4 shrink-0 text-brand" />
+            <span className="truncate">{tr("Objetivo:")} {competition.isPending ? tr("Cargando…") : competition.data?.name ?? tr("Entrenamiento libre")}</span>
+          </span>
+        </div>
+      </header>
+
+      {(() => {
+        const all = workouts.data ?? [];
+        const now = new Date();
+        const dow = now.getDay();
+        const monday = new Date(now);
+        monday.setDate(now.getDate() - (dow === 0 ? 6 : dow - 1));
+        monday.setHours(0, 0, 0, 0);
+        const sunday = new Date(monday);
+        sunday.setDate(monday.getDate() + 7);
+        const refDate = (w: any) => new Date((w.plan as any)?.scheduled_date ?? w.completed_at ?? w.created_at);
+        const inWeek = (w: any) => { const d = refDate(w); return d >= monday && d < sunday; };
+        const isFuture = (w: any) => refDate(w) >= sunday;
+        const groups = {
+          semana: all.filter(inWeek),
+          proximas: all.filter(isFuture),
+          historial: all.filter((w: any) => !inWeek(w) && !isFuture(w)),
+        };
+        const list = groups[tab];
+        return (
+          <>
+            <div className="flex gap-1 rounded-full border bg-surface p-1 w-full sm:w-fit overflow-x-auto" role="tablist" aria-label={t("workouts.yours")}>
+              {([
                 ["semana", t("workouts.tabWeek")],
                 ["proximas", t("workouts.tabNext")],
-                ["historial", t("workouts.tabHistory")]] as
-                const).map(([key, label]) =>
+                ["historial", t("workouts.tabHistory")],
+              ] as const).map(([key, label]) => (
                 <button
                   key={key}
                   type="button"
+                  role="tab"
+                  aria-selected={tab === key}
                   onClick={() => setTab(key)}
-                  className={`flex-1 sm:flex-none whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-semibold transition ${tab === key ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-secondary"}`}>
-                  
-                    {label} ({groups[key].length})
-                  </button>
-                )}
+                  className={`flex-1 sm:flex-none whitespace-nowrap px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition ${tab === key ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-secondary"}`}
+                >
+                  {label} ({groups[key].length})
+                </button>
+              ))}
+            </div>
+
+            {!workouts.isLoading && list[0] && <div data-testid="featured-workout">{renderWorkout(list[0])}</div>}
+
+            <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0 [&>*:only-child]:col-span-2">
+              {workouts.isLoading ? <Skeleton className="h-40 w-full rounded-3xl" /> : <WeeklyLoadCard workouts={all} />}
+              <WeekZonesCard workouts={all} refs={{ ftp, lthr, maxHr }} />
+            </div>
+
+            <section className="space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="font-display text-lg font-bold uppercase">{t("workouts.yours")}</h2>
+                <button
+                  type="button"
+                  disabled={recalc}
+                  onClick={async () => {
+                    setRecalc(true);
+                    try {
+                      const r: any = await rebalance({ data: {} });
+                      if (r?.changed) toast.success(`${tr("Semana recalculada:")} ${r.workouts.length} ${tr("sesiones ajustadas")}`);
+                      else toast.info(r?.reason === "ya_equilibrada" ? tr("La semana ya está equilibrada") : r?.reason === "no_quedan_sesiones" ? tr("No quedan sesiones pendientes esta semana") : tr("No hay objetivo semanal para recalcular"));
+                      qc.invalidateQueries({ queryKey: ["workouts"] });
+                      qc.invalidateQueries({ queryKey: ["calendar"] });
+                    } catch (e: any) {
+                      toast.error(e?.message ?? tr("No se pudo recalcular"));
+                    } finally {
+                      setRecalc(false);
+                    }
+                  }}
+                  className="shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold hover:bg-secondary disabled:opacity-50"
+                >
+                  {recalc ? t("workouts.recalcing") : t("workouts.recalc")}
+                </button>
               </div>
-              {list.length === 0 &&
-              <div className="text-center py-10 bg-surface border rounded-xl">
+
+              {workouts.isLoading && (
+                <div className="grid gap-2">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-14 w-full rounded-2xl" />)}</div>
+              )}
+              {!workouts.isLoading && all.length === 0 && (
+                <div className="rounded-3xl border bg-surface py-12 text-center">
+                  <Dumbbell className="mx-auto mb-3 size-10 text-muted-foreground" />
+                  <p className="text-sm text-muted-foreground">{t("workouts.none")}</p>
+                </div>
+              )}
+              {!workouts.isLoading && all.length > 0 && list.length === 0 && (
+                <div className="rounded-3xl border bg-surface py-10 text-center">
                   <p className="text-sm text-muted-foreground">
                     {tab === "semana" ? "No hay entrenamientos esta semana." : tab === "proximas" ? "No hay entrenamientos próximos." : "Sin historial reciente (se muestran los últimos 15 días)."}
                   </p>
                 </div>
-              }
-              <div className="grid grid-cols-2 gap-3 items-start [&>*]:min-w-0">
-              <div className="order-1 col-span-2 grid grid-cols-2 gap-3 [&>*]:min-w-0">
-                <TrainingLoadCard />
-                <WeekZonesCard workouts={workouts.data ?? []} refs={{ ftp, lthr, maxHr }} />
-              </div>
-              {list.map((w: any, i: number) =>
-              <div key={w.id} className={i === 0 ? "order-0 col-span-2" : "order-2 col-span-2 xl:col-span-1"}>
-              <WorkoutCard
-                w={w}
-                ftp={ftp}
-                refs={{ ftp, lthr, maxHr }}
-                onComplete={async (rpe, notes) => {
-                  await complete({ data: { workout_id: w.id, rpe, notes } });
-                  toast.success(tr("Entrenamiento marcado como completado"));
-                  qc.invalidateQueries({ queryKey: ["workouts"] });
-                }}
-                onDelete={async () => {
-                  if (!confirm(tr("¿Eliminar este entrenamiento? La carga de la semana se redistribuirá entre las sesiones pendientes."))) return;
-                  const r: any = await del({ data: { workout_id: w.id } });
-                  if (r?.rebalanced?.changed) {
-                    toast.success(`${tr("Eliminado. Semana redistribuida:")} ${r.rebalanced.workouts.length} ${tr("sesiones ajustadas")}`);
-                  }
-                  qc.invalidateQueries({ queryKey: ["workouts"] });
-                }}
-                onTrainer={async () => {
-                  const r: any = await toTrainer({ data: { workout_id: w.id } });
-                  toast.success(
-                    r.intervals_synced ? tr(
-                      "Entrenamiento adaptado a rodillo y actualizado en Intervals.icu") : tr(
-                      "Entrenamiento adaptado a rodillo")
-                  );
-                  qc.invalidateQueries({ queryKey: ["workouts"] });
-                  qc.invalidateQueries({ queryKey: ["calendar"] });
-                }}
-                onQuick={async (action) => {
-                  const r: any = await quick({ data: { workout_id: w.id, action } });
-                  if (action === "skip") {
-                    toast.success(r?.proposed_date ? tr("Marcado como no realizado. Te proponemos un día libre para reubicarlo.") : tr("Marcado como no realizado. La semana se ha recortado manteniendo las sesiones clave."));
-                    qc.invalidateQueries({ queryKey: ["reschedule-proposals"] });
-                  } else {
-                    toast.success(`${tr("Sesión ajustada a")} ${r?.minutes} min`);
-                  }
-                  qc.invalidateQueries({ queryKey: ["workouts"] });
-                  qc.invalidateQueries({ queryKey: ["calendar"] });
-                }}
-                onOutdoor={async () => {
-                  const r: any = await toOutdoor({ data: { workout_id: w.id } });
-                  toast.success(
-                    r.intervals_synced ? tr(
-                      "Entrenamiento devuelto a exterior y actualizado en Intervals.icu") : tr(
-                      "Entrenamiento devuelto a exterior")
-                  );
-                  qc.invalidateQueries({ queryKey: ["workouts"] });
-                  qc.invalidateQueries({ queryKey: ["calendar"] });
-                }} />
-              </div>
               )}
-              </div>
-            </>);
+              {list.length > 0 && <CompactWorkoutList key={tab} workouts={list} renderWorkout={renderWorkout} />}
+            </section>
+          </>
+        );
+      })()}
 
-        })()}
-      </div>
+      <div className="[&>*]:rounded-3xl"><ThresholdsSection /></div>
+      <div><RescheduleProposals /></div>
+      <div className="[&>div]:rounded-3xl [&>div]:bg-surface/70"><WorkoutGenerator profile={profile.data} /></div>
 
       <style>{`.input{width:100%;padding:.55rem .75rem;border-radius:.5rem;border:1px solid var(--border);background:var(--surface);font-size:.875rem;outline:none}.input:focus{box-shadow:0 0 0 2px var(--ring)}`}</style>
-    </div>);
-
+    </div>
+  );
 }

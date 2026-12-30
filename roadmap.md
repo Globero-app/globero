@@ -1,5 +1,6 @@
 # Roadmap
 
+- [x] Entrenamientos: lista compacta por día con tarjeta actual desplegable y todas sus acciones; chips de semana/objetivo, TSS planificado frente al objetivo con barra y porcentaje, y umbrales/propuestas/generador bajo la lista. Ocho comprobaciones móvil/escritorio con datos simulados, sin errores de consola; 386 pruebas y compilación correctas. Cuenta real y publicación pendientes.
 - [x] Inicio y Progreso: totales anuales de distancia/desnivel desde actividades, Forma (TSB) comparada con el mismo día del mes anterior, sin las cuatro tarjetas redundantes; Dispositivos al final y Salidas solo con próximas salidas/competiciones. Siete comprobaciones móvil/escritorio con datos simulados, sin errores de consola; 386 pruebas y compilación correctas. Cuenta real y publicación pendientes.
 
 - [x] Aproximar Inicio, Entrenamientos, Nutrición y Progreso a las referencias conservando operaciones; aviso enlazado a Perfil con hidratación estimada a 70 kg. Ocho comprobaciones visuales móvil/escritorio con datos simulados y estados sin peso/con peso/sin Readiness; 381 pruebas correctas. No réplica exacta: Readiness sigue 1–5, hidratación sin registro de consumo, periodos y navegación existentes conservados. Publicación y cuenta real pendientes.
