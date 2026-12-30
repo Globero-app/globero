@@ -66,7 +66,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { name: "theme-color", content: "#0f172a" },
+      { name: "theme-color", content: "#0b1030" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { name: "apple-mobile-web-app-title", content: "Globero" },
@@ -89,7 +89,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" },
       { rel: "stylesheet", href: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" },
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "icon", type: "image/png", href: "/favicon.png" },
@@ -104,14 +104,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
-  const themeInit = `(function(){try{var t=localStorage.getItem('sb-theme')||'system';var d=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;if(d)r.classList.add('dark');r.style.colorScheme=d?'dark':'light';}catch(e){}})();`;
+  const themeInit = `(function(){try{var r=document.documentElement;r.classList.add('dark');r.style.colorScheme='dark';}catch(e){}})();`;
   const previewCacheCleanup = `(function(){try{if(!location.hostname.endsWith('.lovableproject.com')||!('serviceWorker' in navigator)||sessionStorage.getItem('globero-preview-sw-cleaned'))return;sessionStorage.setItem('globero-preview-sw-cleaned','1');Promise.all([navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister();}));}),'caches' in window?caches.keys().then(function(keys){return Promise.all(keys.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.reload();});}catch(e){}})();`;
   // La sesión se guarda en el navegador por dominio: globero.app y
   // www.globero.app tienen almacenamientos distintos. Forzamos un único
   // dominio canónico para que la sesión sobreviva a las publicaciones.
   const canonicalHost = `(function(){try{if(location.hostname==='www.globero.app'){location.replace('https://coach.globero.app'+location.pathname+location.search+location.hash);}}catch(e){}})();`;
   return (
-    <html lang="es">
+    <html lang="es" className="dark">
       <head>
         <HeadContent />
         <script dangerouslySetInnerHTML={{ __html: canonicalHost }} />

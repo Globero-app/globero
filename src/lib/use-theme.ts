@@ -3,14 +3,9 @@ import { useEffect, useState, useCallback } from "react";
 export type Theme = "light" | "dark" | "system";
 const STORAGE_KEY = "sb-theme";
 
-function resolve(theme: Theme): "light" | "dark" {
-  if (theme === "system") {
-    return typeof window !== "undefined" &&
-      window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
-  }
-  return theme;
+function resolve(_theme: Theme): "light" | "dark" {
+  // La app usa únicamente el modo oscuro.
+  return "dark";
 }
 
 function apply(mode: "light" | "dark") {
@@ -18,12 +13,12 @@ function apply(mode: "light" | "dark") {
   root.classList.toggle("dark", mode === "dark");
   root.style.colorScheme = mode;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", mode === "dark" ? "#0b0f1a" : "#ffffff");
+  if (meta) meta.setAttribute("content", mode === "dark" ? "#0b1030" : "#ffffff");
 }
 
 export function useTheme() {
   const [theme, setThemeState] = useState<Theme>("system");
-  const [resolved, setResolved] = useState<"light" | "dark">("light");
+  const [resolved, setResolved] = useState<"light" | "dark">("dark");
 
   useEffect(() => {
     const saved = (localStorage.getItem(STORAGE_KEY) as Theme | null) ?? "system";
@@ -37,7 +32,7 @@ export function useTheme() {
     if (theme !== "system") return;
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     const onChange = () => {
-      const r = mq.matches ? "dark" : "light";
+      const r = resolve(theme);
       setResolved(r);
       apply(r);
     };

@@ -47,7 +47,7 @@ function FtpTestPage() {
 
         </p>
         {profile?.ftp_test_completed_at &&
-        <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
+        <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400">
             <CheckCheck className="size-4" /> {tr("Último test realizado el")} {format(new Date(profile.ftp_test_completed_at), "d MMM yyyy", { locale: ({ es, ca, fr, en: enGB, de } as const)[activeLang()] })}
           </p>
         }

@@ -154,14 +154,14 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen">
       <NetworkStatusBanner />
       {/* Desktop sidebar */}
       <aside className="hidden lg:flex fixed inset-y-0 left-0 w-64 border-r bg-surface flex-col">
         <div className="px-6 py-6 border-b">
           <Link to="/app" className="block">
             <div className="font-display text-2xl font-bold uppercase tracking-tight">
-              <span className="text-primary italic">Globero</span>
+              <span className="bg-linear-to-r from-primary via-primary-glow to-brand bg-clip-text text-transparent">Globero</span>
               <span className="ml-1.5 text-foreground/70">IA</span>
             </div>
             <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground mt-1">
@@ -199,7 +199,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="lg:hidden sticky top-0 z-40 bg-surface/95 backdrop-blur border-b px-4 py-3 flex items-center justify-between">
         <Link to="/app" className="block">
           <span className="font-display text-lg font-bold uppercase tracking-tight">
-            <span className="text-primary italic">Globero</span>
+            <span className="bg-linear-to-r from-primary via-primary-glow to-brand bg-clip-text text-transparent">Globero</span>
             <span className="ml-1.5 text-foreground/70">IA</span>
           </span>
         </Link>
@@ -238,7 +238,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
 
       {/* Main */}
-      <main className="lg:pl-64 pb-20 lg:pb-0">
+      <main className="lg:pl-64 pb-28 lg:pb-0">
         <div className="max-w-7xl mx-auto px-4 lg:px-8 py-6 lg:py-10">
           <CreationAccess userId={user?.id} path={path}>
           <TrialExpiryNotice userId={user?.id} />
@@ -262,13 +262,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       <ActivityFeedbackPrompt />
 
       {/* Mobile bottom nav */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-surface border-t flex items-center justify-around px-2 py-2">
+      <nav className="lg:hidden fixed bottom-3 inset-x-3 z-40 bg-surface border rounded-3xl flex items-center justify-around px-2 py-2">
         {BOTTOM_NAV.map(({ to, label, icon: Icon }) => (
           <Link
             key={to}
             to={to}
-            className={`flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-md ${
-              isActive(to) ? "text-primary" : "text-muted-foreground"
+            className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-2xl transition-colors ${
+              isActive(to) ? "bg-accent text-foreground" : "text-muted-foreground"
             }`}
           >
             <Icon className="size-5" />

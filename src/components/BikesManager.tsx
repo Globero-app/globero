@@ -262,7 +262,7 @@ function BikeCard({ bike, components, rides, isEditing, onEdit, onCancelEdit, on
             {[bike.brand, bike.model].filter(Boolean).join(" · ") || "—"} · <strong className="text-foreground">{Math.round(totalKm).toLocaleString()} {tr("km")}</strong>
           </p>
           {alerts.length > 0 &&
-          <div className="mt-2 flex items-center gap-1.5 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-2 py-1 w-fit">
+          <div className="mt-2 flex items-center gap-1.5 text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-md px-2 py-1 w-fit">
               <AlertTriangle className="size-3.5" /> {alerts.length} {tr("componente")}{alerts.length > 1 ? "s" : ""} {tr("requiere")}{alerts.length > 1 ? "n" : ""} {tr("atención")} 
           </div>
           }
@@ -322,9 +322,9 @@ function BikeCard({ bike, components, rides, isEditing, onEdit, onCancelEdit, on
                     {status === "danger" ?
                     <span className="flex items-center gap-1 text-destructive font-semibold"><AlertTriangle className="size-3" /> {tr("Sustituir ya (")}{Math.round(-remaining).toLocaleString()} {tr("km pasados)")}</span> :
                     status === "warn" ?
-                    <span className="flex items-center gap-1 text-amber-600 font-semibold"><AlertTriangle className="size-3" /> {tr("Cambiar en")} {Math.round(remaining).toLocaleString()} {tr("km")}</span> :
+                    <span className="flex items-center gap-1 text-amber-400 font-semibold"><AlertTriangle className="size-3" /> {tr("Cambiar en")} {Math.round(remaining).toLocaleString()} {tr("km")}</span> :
 
-                    <span className="flex items-center gap-1 text-emerald-600"><CheckCircle2 className="size-3" /> {tr("Quedan")} {Math.round(remaining).toLocaleString()} {tr("km")}</span>
+                    <span className="flex items-center gap-1 text-emerald-400"><CheckCircle2 className="size-3" /> {tr("Quedan")} {Math.round(remaining).toLocaleString()} {tr("km")}</span>
                     }
                   </div>
                 </div>

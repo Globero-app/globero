@@ -164,7 +164,7 @@ function Delta({ now, prev, text }: {now: number | null;prev: number | null;text
   if (now == null || prev == null || prev === 0) return <p className="text-[11px] text-muted-foreground">— {text}</p>;
   const pct = Math.round((now - prev) / prev * 100);
   const Icon = pct > 0 ? ArrowUpRight : pct < 0 ? ArrowDownRight : Minus;
-  const color = pct > 0 ? "text-emerald-600" : pct < 0 ? "text-red-600" : "text-muted-foreground";
+  const color = pct > 0 ? "text-emerald-400" : pct < 0 ? "text-red-400" : "text-muted-foreground";
   return (
     <p className={`text-[11px] flex items-center gap-1 ${color}`}>
       <Icon className="size-3" />

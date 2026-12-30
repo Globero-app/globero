@@ -57,40 +57,40 @@ export function MaintenanceAlertsBanner({ variant = "dashboard" }: {variant?: "d
   const warn = alerts.length - danger;
 
   const wrapClass = variant === "dashboard" ?
-  "bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-xl p-4 md:p-5" :
-  "bg-amber-50 border border-amber-200 rounded-lg p-3";
+  "bg-gradient-to-r from-amber-500/10 to-orange-500/10 border border-amber-500/30 rounded-xl p-4 md:p-5" :
+  "bg-amber-500/10 border border-amber-500/30 rounded-lg p-3";
 
   return (
     <div className={wrapClass}>
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3 min-w-0">
-          <div className="size-9 rounded-full bg-amber-100 text-amber-700 grid place-items-center shrink-0">
+          <div className="size-9 rounded-full bg-amber-500/15 text-amber-300 grid place-items-center shrink-0">
             <Wrench className="size-4" />
           </div>
           <div className="min-w-0">
-            <p className="font-display text-base font-bold uppercase tracking-tight text-amber-900"> {tr("Mantenimiento pendiente")} 
+            <p className="font-display text-base font-bold uppercase tracking-tight text-amber-300"> {tr("Mantenimiento pendiente")} 
 
             </p>
-            <p className="text-xs text-amber-800 mt-0.5">
+            <p className="text-xs text-amber-300 mt-0.5">
               {danger > 0 && <span className="font-semibold">{danger} {tr("pieza")}{danger > 1 ? "s" : ""} {tr("vencida")}{danger > 1 ? "s" : ""}</span>}
               {danger > 0 && warn > 0 && " · "}
               {warn > 0 && <span>{warn} {tr("próxima")}{warn > 1 ? "s" : ""} {tr("al límite")}</span>}
             </p>
           </div>
         </div>
-        <Link to="/perfil" className="shrink-0 inline-flex items-center gap-1 text-xs font-semibold text-amber-900 hover:underline"> {tr("Ver")} 
+        <Link to="/perfil" className="shrink-0 inline-flex items-center gap-1 text-xs font-semibold text-amber-300 hover:underline"> {tr("Ver")} 
           <ChevronRight className="size-3.5" />
         </Link>
       </div>
 
       <ul className="mt-3 space-y-1.5">
         {alerts.slice(0, 3).map((a) =>
-        <li key={a.componentId} className="flex items-center justify-between text-xs bg-white/60 rounded-md px-2.5 py-1.5">
+        <li key={a.componentId} className="flex items-center justify-between text-xs bg-secondary rounded-md px-2.5 py-1.5">
             <span className="truncate">
               <strong className="text-foreground">{a.componentLabel}</strong>
               <span className="text-muted-foreground"> · {a.bikeName}</span>
             </span>
-            <span className={`shrink-0 ml-2 font-mono font-semibold flex items-center gap-1 ${a.severity === "danger" ? "text-destructive" : "text-amber-700"}`}>
+            <span className={`shrink-0 ml-2 font-mono font-semibold flex items-center gap-1 ${a.severity === "danger" ? "text-destructive" : "text-amber-300"}`}>
               {a.severity === "danger" ?
             <>
                   <AlertTriangle className="size-3" />
@@ -103,7 +103,7 @@ export function MaintenanceAlertsBanner({ variant = "dashboard" }: {variant?: "d
           </li>
         )}
         {alerts.length > 3 &&
-        <li className="text-[11px] text-amber-800 text-center pt-1">+{alerts.length - 3} {tr("más")}</li>
+        <li className="text-[11px] text-amber-300 text-center pt-1">+{alerts.length - 3} {tr("más")}</li>
         }
       </ul>
     </div>);

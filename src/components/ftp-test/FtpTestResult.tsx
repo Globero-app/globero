@@ -126,7 +126,7 @@ export function FtpTestResult({ profile, onRepeat }: {profile: any;onRepeat: () 
           )}
           </div>
           {saved &&
-        <p className="text-xs text-emerald-600 font-semibold pt-2"> {tr("✓ Guardado en tu perfil. La IA usará estas zonas al generar entrenamientos.")}
+        <p className="text-xs text-emerald-400 font-semibold pt-2"> {tr("✓ Guardado en tu perfil. La IA usará estas zonas al generar entrenamientos.")}
           {" "}
               <Link to="/entrenamientos" className="underline">{tr("Generar entrenamientos →")}</Link>
             </p>

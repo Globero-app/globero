@@ -18,7 +18,6 @@ import { createHammerheadAuthorizeUrl, disconnectHammerhead } from "@/lib/hammer
 import { WeatherStatus } from "@/components/perfil/WeatherStatus";
 import { COUNTRIES } from "@/lib/countries";
 import { CityAutocomplete } from "@/components/perfil/CityAutocomplete";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import garminLogo from "@/assets/conn-garmin.jpg.asset.json";
 import wahooLogo from "@/assets/conn-wahoo.png.asset.json";
 import hammerheadLogo from "@/assets/conn-hammerhead.jpg.asset.json";
@@ -176,9 +175,6 @@ function AjustesPage() {
       {(view === "notificaciones" || view === "aplicacion") && (
       <form onSubmit={save} className="grid min-w-0 grid-cols-1 gap-4 sm:gap-6 [&>*]:min-w-0 [&_input]:min-w-0 [&_select]:min-w-0 [&_select]:max-w-full [&_p]:break-words">
         {view === "aplicacion" && (<>
-        <Section title={tr("Aspecto")}>
-          <ThemeToggle />
-        </Section>
         <Section title={tr("Idioma")}>
           <Field label={tr("Idioma de la aplicación")}>
             <LanguageSelector className="w-full !text-sm !py-2.5" />

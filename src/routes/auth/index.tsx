@@ -82,7 +82,7 @@ function AuthPage() {
       </div>
 
       {/* Form */}
-      <div className="flex-1 flex items-center justify-center p-6 bg-background">
+      <div className="flex-1 flex items-center justify-center p-6">
         <form onSubmit={handleLogin} className="w-full max-w-sm space-y-6">
           <div className="lg:hidden mb-8">
             <BrandLogo className="h-14 w-auto" />

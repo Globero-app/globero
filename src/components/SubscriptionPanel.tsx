@@ -46,7 +46,7 @@ export function SubscriptionPanel() {
       <div className="space-y-3 rounded-xl border bg-card p-4 sm:p-5">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
           <p className="min-w-0 truncate text-base font-semibold sm:text-lg">{subscriptionLabel(q.data)}</p>
-          <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${canGenerate(q.data) ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" : "bg-amber-500/15 text-amber-600 dark:text-amber-400"}`}>
+          <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${canGenerate(q.data) ? "bg-emerald-500/15 text-emerald-400 dark:text-emerald-400" : "bg-amber-500/15 text-amber-400 dark:text-amber-400"}`}>
             {canGenerate(q.data) ? "Activa" : "Sin generación"}
           </span>
         </div>

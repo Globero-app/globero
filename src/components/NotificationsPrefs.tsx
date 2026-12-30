@@ -256,15 +256,15 @@ export function NotificationsPrefs() {
 }
 
 function ServerStatusBadge({ status }: {status: "unknown" | "subscribed" | "none" | "unsupported";}) {
-  if (status === "subscribed") return <span className="text-[10px] uppercase font-bold text-emerald-600 flex items-center gap-1"><CheckCircle2 className="size-3" /> {tr("activo")}</span>;
+  if (status === "subscribed") return <span className="text-[10px] uppercase font-bold text-emerald-400 flex items-center gap-1"><CheckCircle2 className="size-3" /> {tr("activo")}</span>;
   if (status === "unsupported") return <span className="text-[10px] uppercase font-bold text-muted-foreground">{tr("no soportado")}</span>;
   if (status === "unknown") return <span className="text-[10px] uppercase font-bold text-muted-foreground">…</span>;
-  return <span className="text-[10px] uppercase font-bold text-amber-600">{tr("inactivo")}</span>;
+  return <span className="text-[10px] uppercase font-bold text-amber-400">{tr("inactivo")}</span>;
 }
 
 function PermissionBadge({ perm }: {perm: NotificationPermission | "unsupported";}) {
-  if (perm === "granted") return <span className="text-[10px] uppercase font-bold text-emerald-600 flex items-center gap-1"><CheckCircle2 className="size-3" /> {tr("permitido")}</span>;
+  if (perm === "granted") return <span className="text-[10px] uppercase font-bold text-emerald-400 flex items-center gap-1"><CheckCircle2 className="size-3" /> {tr("permitido")}</span>;
   if (perm === "denied") return <span className="text-[10px] uppercase font-bold text-destructive flex items-center gap-1"><AlertCircle className="size-3" /> {tr("bloqueado")}</span>;
   if (perm === "unsupported") return <span className="text-[10px] uppercase font-bold text-muted-foreground">{tr("no soportado")}</span>;
-  return <span className="text-[10px] uppercase font-bold text-amber-600">{tr("pendiente")}</span>;
+  return <span className="text-[10px] uppercase font-bold text-amber-400">{tr("pendiente")}</span>;
 }

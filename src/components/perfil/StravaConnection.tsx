@@ -12,12 +12,12 @@ export function StravaConnection({ profile }: {profile: any;}) {
   if (profile?.strava_access_token) {
     return (
       <div className="space-y-3">
-        <div className="grid min-w-0 grid-cols-1 items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto] bg-orange-50 border border-orange-200 rounded-lg p-4">
+        <div className="grid min-w-0 grid-cols-1 items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto] bg-orange-500/10 border border-orange-500/30 rounded-lg p-4">
           <div className="flex min-w-0 items-center gap-3">
-            <CheckCircle2 className="size-5 shrink-0 text-orange-600" />
+            <CheckCircle2 className="size-5 shrink-0 text-orange-400" />
             <div className="min-w-0 break-words">
-              <p className="font-semibold text-orange-800">{tr("Strava conectado")}</p>
-              <p className="text-xs text-orange-700">{tr("Atleta:")} {profile?.strava_athlete_id}</p>
+              <p className="font-semibold text-orange-300">{tr("Strava conectado")}</p>
+              <p className="text-xs text-orange-300">{tr("Atleta:")} {profile?.strava_athlete_id}</p>
             </div>
           </div>
           <button

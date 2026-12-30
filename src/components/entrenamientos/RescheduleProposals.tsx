@@ -43,13 +43,13 @@ export function RescheduleProposals() {
   return (
     <div className="space-y-3">
       {items.map((it) =>
-      <div key={it.id} className="border rounded-xl bg-amber-50 border-amber-200 p-4 space-y-2">
+      <div key={it.id} className="border rounded-xl bg-amber-500/10 border-amber-500/30 p-4 space-y-2">
           <div className="flex items-start gap-2">
-            <CalendarClock className="size-4 text-amber-700 mt-0.5 shrink-0" />
+            <CalendarClock className="size-4 text-amber-300 mt-0.5 shrink-0" />
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-amber-900">{tr("Entrenamiento no realizado")}</p>
+              <p className="text-sm font-semibold text-amber-300">{tr("Entrenamiento no realizado")}</p>
               <WorkoutStatusBadge status="skipped" />
-              <p className="text-xs text-amber-800">
+              <p className="text-xs text-amber-300">
                 "{it.title}"{it.original_date ? ` del ${fmt(it.original_date)}` : ""} ({it.duration_minutes} {tr("min). ¿Quieres reubicarlo el")} 
               {fmt(it.proposed_date)}?
               </p>
@@ -59,7 +59,7 @@ export function RescheduleProposals() {
             <button
             disabled={busy === it.id}
             onClick={() => act(it.id, false)}
-            className="text-xs px-3 py-1.5 rounded-md border border-amber-300 hover:bg-amber-100 disabled:opacity-50"> {tr("No, recorta la semana")} 
+            className="text-xs px-3 py-1.5 rounded-md border border-amber-500/30 hover:bg-amber-500/15 disabled:opacity-50"> {tr("No, recorta la semana")} 
 
 
           </button>

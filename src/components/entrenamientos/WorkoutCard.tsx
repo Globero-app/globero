@@ -141,7 +141,7 @@ export function WorkoutCard({
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
               <h3 className="font-semibold truncate">{plan.title ?? plan.name ?? "Entrenamiento"}</h3>
-              {completed && <span className="text-[10px] font-mono uppercase bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded">{tr("Completado")}</span>}
+              {completed && <span className="text-[10px] font-mono uppercase bg-emerald-500/15 text-emerald-300 px-2 py-0.5 rounded">{tr("Completado")}</span>}
               <WorkoutStatusBadge status={w.status} />
               <span className="text-[10px] font-mono uppercase bg-secondary px-2 py-0.5 rounded">{w.training_type}</span>
               <span className="text-[10px] font-mono uppercase bg-secondary px-2 py-0.5 rounded">{w.bike_type}</span>
@@ -158,7 +158,7 @@ export function WorkoutCard({
             <p className="text-xs text-muted-foreground mt-1.5 break-words"><span className="font-semibold">{tr("Continuidad semanal")}: </span>{plan.continuity_note || tr("No se registró el contexto de sesiones anteriores al crear este entrenamiento.")}</p>
             {plan.rationale && <p className="text-[11px] text-muted-foreground mt-1.5">🧠 {plan.rationale}</p>}
             {plan.weather_advice &&
-            <div className={`flex items-start gap-2 mt-2 text-[11px] rounded-md px-2 py-1.5 border ${plan.weather_advice.indoor ? "bg-sky-50 border-sky-200 text-sky-800" : "bg-emerald-50 border-emerald-200 text-emerald-800"}`}>
+            <div className={`flex items-start gap-2 mt-2 text-[11px] rounded-md px-2 py-1.5 border ${plan.weather_advice.indoor ? "bg-sky-500/10 border-sky-500/30 text-sky-300" : "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"}`}>
                 {plan.weather_advice.indoor ? <CloudRain className="size-3.5 shrink-0 mt-0.5" /> : <Sun className="size-3.5 shrink-0 mt-0.5" />}
                 <span>{plan.weather_advice.note}</span>
               </div>
@@ -202,7 +202,7 @@ export function WorkoutCard({
                 {setConverting(false);}
               }}
               title={tr("Volver a exterior")}
-              className="p-2 rounded-md hover:bg-secondary text-amber-600 disabled:opacity-50"
+              className="p-2 rounded-md hover:bg-secondary text-amber-400 disabled:opacity-50"
               disabled={converting}>
               
                 {converting ? <Loader2 className="size-4 animate-spin" /> : <Bike className="size-4" />}
@@ -219,14 +219,14 @@ export function WorkoutCard({
                 {setConverting(false);}
               }}
               title={tr("Cambiar a rodillo")}
-              className="p-2 rounded-md hover:bg-secondary text-sky-600 disabled:opacity-50"
+              className="p-2 rounded-md hover:bg-secondary text-sky-400 disabled:opacity-50"
               disabled={converting}>
               
                 {converting ? <Loader2 className="size-4 animate-spin" /> : <Home className="size-4" />}
               </button>
             }
             {actionable &&
-            <button onClick={() => setShowRpe((s) => !s)} title={tr("Marcar completado")} className="p-2 rounded-md hover:bg-secondary text-emerald-600">
+            <button onClick={() => setShowRpe((s) => !s)} title={tr("Marcar completado")} className="p-2 rounded-md hover:bg-secondary text-emerald-400">
                 <CheckCircle2 className="size-4" />
               </button>
             }
@@ -509,8 +509,8 @@ function GamificationBlock({ g }: {g: any;}) {
           <p className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground mb-1">{tr("Récords de la temporada")}</p>
           <div className="grid grid-cols-2 gap-2">
             {records.map((r) =>
-          <div key={r.seconds} className="rounded-lg bg-amber-100/60 border border-amber-300/60 px-2 py-1.5">
-                <p className="text-[10px] uppercase font-semibold text-amber-800">🏆 {r.label}</p>
+          <div key={r.seconds} className="rounded-lg bg-amber-500/15 border border-amber-500/30 px-2 py-1.5">
+                <p className="text-[10px] uppercase font-semibold text-amber-300">🏆 {r.label}</p>
                 <p className="font-display text-sm font-bold">{r.watts} {tr("W")}{r.gain ? <span className="text-[11px] font-normal"> (+{r.gain})</span> : null}</p>
               </div>
           )}

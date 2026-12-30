@@ -14,9 +14,9 @@ import { clothingText } from "@/lib/route-clothing-i18n";
 import { estimatedRouteHours, forecastAvailability, routeDeparture, routeWeatherSignature, type RouteForecast } from "@/lib/route-weather";
 
 const RISK_STYLES: Record<string, string> = {
-  bajo: "bg-emerald-500/15 text-emerald-600 border-emerald-500/30",
-  moderado: "bg-amber-500/15 text-amber-600 border-amber-500/30",
-  alto: "bg-orange-500/15 text-orange-600 border-orange-500/30",
+  bajo: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+  moderado: "bg-amber-500/15 text-amber-400 border-amber-500/30",
+  alto: "bg-orange-500/15 text-orange-400 border-orange-500/30",
   extremo: "bg-destructive/15 text-destructive border-destructive/30"
 };
 

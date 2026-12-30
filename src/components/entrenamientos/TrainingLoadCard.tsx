@@ -17,7 +17,7 @@ export function TrainingLoadCard() {
   const block: any = (q.data as any)?.block;
   if (!load) return null;
   const tsb = Number(load.tsb ?? 0);
-  const form = tsb > 10 ? { t: "Fresco", c: "text-emerald-600" } : tsb > -10 ? { t: "Equilibrado", c: "text-sky-600" } : tsb > -25 ? { t: "Cargado", c: "text-amber-600" } : { t: "Muy fatigado", c: "text-red-600" };
+  const form = tsb > 10 ? { t: "Fresco", c: "text-emerald-400" } : tsb > -10 ? { t: "Equilibrado", c: "text-sky-400" } : tsb > -25 ? { t: "Cargado", c: "text-amber-400" } : { t: "Muy fatigado", c: "text-red-400" };
   return (
     <div className="bg-surface border rounded-xl p-5">
       <div className="flex items-center justify-between gap-3 flex-wrap">

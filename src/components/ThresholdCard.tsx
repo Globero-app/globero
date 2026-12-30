@@ -32,7 +32,7 @@ export function ThresholdCard({ status, compact }: {status: ThresholdStatusView;
     if (compact) return null;
     return (
       <div className="rounded-xl border bg-surface p-4 flex items-start gap-3">
-        <CheckCircle2 className="size-4 text-emerald-600 mt-0.5" />
+        <CheckCircle2 className="size-4 text-emerald-400 mt-0.5" />
         <div>
           <p className="text-sm font-semibold">{tr("Umbrales actualizados")}</p>
           <p className="text-xs text-muted-foreground mt-0.5">{status.recommendation}</p>
@@ -80,7 +80,7 @@ export function ThresholdCard({ status, compact }: {status: ThresholdStatusView;
   return (
     <div className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-5">
       <div className="flex items-start gap-3">
-        <AlertTriangle className="size-4 text-amber-600 mt-0.5 shrink-0" />
+        <AlertTriangle className="size-4 text-amber-400 mt-0.5 shrink-0" />
         <div className="min-w-0 flex-1">
           <h3 className="font-display text-lg font-bold uppercase">{tr("Umbrales desactualizados")}</h3>
           <ul className="mt-2 space-y-1">

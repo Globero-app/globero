@@ -25,12 +25,12 @@ export function TelegramSection() {
 
   if (data?.connected) {
     return (
-      <div className="grid min-w-0 grid-cols-1 items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto] bg-emerald-50 border border-emerald-200 rounded-lg p-4">
+      <div className="grid min-w-0 grid-cols-1 items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto] bg-emerald-500/10 border border-emerald-500/30 rounded-lg p-4">
         <div className="flex min-w-0 items-center gap-3">
-          <CheckCircle2 className="size-5 shrink-0 text-emerald-600" />
+          <CheckCircle2 className="size-5 shrink-0 text-emerald-400" />
           <div className="min-w-0 break-words">
-            <p className="font-semibold text-emerald-800">{tr("Telegram conectado")}</p>
-            <p className="text-xs text-emerald-700">{tr("Escribe al bot para consultar o adaptar tu entreno de hoy.")}</p>
+            <p className="font-semibold text-emerald-300">{tr("Telegram conectado")}</p>
+            <p className="text-xs text-emerald-300">{tr("Escribe al bot para consultar o adaptar tu entreno de hoy.")}</p>
           </div>
         </div>
         <button

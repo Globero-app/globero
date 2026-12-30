@@ -33,6 +33,7 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-brand: var(--brand);
+  --color-primary-glow: var(--primary-glow);
   --color-brand-dark: var(--brand-dark);
   --color-surface: var(--surface);
   --color-chart-2: var(--chart-2);
@@ -41,82 +42,111 @@
   --font-sans: var(--font-sans);
 }
 
-:root {
+html { color-scheme: dark; background-color: var(--background); }
+
+:root, .dark {
   --story-background: #101313;
   --story-foreground: #f5f7f6;
   --story-accent: #57e6a8;
   --story-muted: #abb8b3;
-  --radius: 0.875rem;
+  --radius: 1.125rem;
 
-  --background: oklch(0.985 0.003 247);
-  --foreground: oklch(0.15 0.02 260);
-  --surface: oklch(1 0 0);
+  /* Globero — bento, glassmorphism y gradiente mesh (solo oscuro) */
+  --background: oklch(0.19 0.085 268);
+  --foreground: oklch(0.985 0.005 260);
+  --surface: oklch(0.25 0.07 268 / 52%);
+  --card: oklch(0.25 0.07 268 / 52%);
+  --card-foreground: oklch(0.985 0.005 260);
+  --popover: oklch(0.22 0.08 268 / 94%);
+  --popover-foreground: oklch(0.985 0.005 260);
 
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.15 0.02 260);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.15 0.02 260);
-
-  --primary: oklch(0.62 0.22 22);          /* rojo deportivo */
+  --primary: oklch(0.68 0.17 255);           /* azul */
+  --primary-glow: oklch(0.62 0.22 295);      /* violeta */
   --primary-foreground: oklch(0.99 0 0);
-  --brand: oklch(0.62 0.22 22);
-  --brand-dark: oklch(0.48 0.21 22);
+  --brand: oklch(0.75 0.17 52);              /* naranja */
+  --brand-dark: oklch(0.65 0.19 45);
 
-  --secondary: oklch(0.96 0.01 250);
-  --secondary-foreground: oklch(0.15 0.02 260);
-  --muted: oklch(0.96 0.01 250);
-  --muted-foreground: oklch(0.5 0.02 257);
-  --accent: oklch(0.18 0.04 260);          /* negro técnico */
+  --secondary: oklch(1 0 0 / 9%);
+  --secondary-foreground: oklch(0.985 0.005 260);
+  --muted: oklch(1 0 0 / 7%);
+  --muted-foreground: oklch(0.82 0.03 265);
+  --accent: oklch(1 0 0 / 15%);
   --accent-foreground: oklch(0.99 0 0);
 
-  --destructive: oklch(0.6 0.24 27);
+  --destructive: oklch(0.66 0.22 25);
   --destructive-foreground: oklch(0.99 0 0);
 
-  --border: oklch(0.92 0.01 255);
-  --input: oklch(0.92 0.01 255);
-  --ring: oklch(0.62 0.22 22);
-  --chart-2: oklch(0.58 0.16 150);
-  --chart-3: oklch(0.58 0.17 245);
-
-  --font-display: 'Barlow Condensed', system-ui, sans-serif;
-  --font-sans: 'Inter', system-ui, sans-serif;
-}
-
-.dark {
-  --background: oklch(0.13 0.02 260);
-  --foreground: oklch(0.98 0.003 247);
-  --surface: oklch(0.18 0.02 260);
-  --card: oklch(0.18 0.02 260);
-  --card-foreground: oklch(0.98 0.003 247);
-  --popover: oklch(0.18 0.02 260);
-  --popover-foreground: oklch(0.98 0.003 247);
-  --primary: oklch(0.68 0.22 22);
-  --primary-foreground: oklch(0.13 0.02 260);
-  --secondary: oklch(0.24 0.02 260);
-  --secondary-foreground: oklch(0.98 0.003 247);
-  --muted: oklch(0.24 0.02 260);
-  --muted-foreground: oklch(0.7 0.02 257);
-  --accent: oklch(0.24 0.02 260);
-  --accent-foreground: oklch(0.98 0.003 247);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.68 0.22 22);
-  --chart-2: oklch(0.72 0.17 150);
+  --border: oklch(1 0 0 / 14%);
+  --input: oklch(1 0 0 / 18%);
+  --ring: oklch(0.68 0.17 255);
+  --chart-2: oklch(0.75 0.17 150);
   --chart-3: oklch(0.72 0.15 245);
+
+  --mesh-blue: oklch(0.52 0.25 262);
+  --mesh-violet: oklch(0.48 0.24 300);
+  --mesh-orange: oklch(0.7 0.2 45);
+  --glass-shadow: inset 0 1px 0 oklch(1 0 0 / 12%), 0 10px 32px -12px oklch(0 0 0 / 55%);
+
+  --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
 }
 
 @layer base {
   * { border-color: var(--color-border); }
   body {
-    background-color: var(--color-background);
+    background-color: transparent;
+    min-height: 100vh;
     color: var(--color-foreground);
     font-family: var(--font-sans);
     font-feature-settings: "ss01", "cv11";
     -webkit-font-smoothing: antialiased;
   }
-  h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.01em; }
+  h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
   .font-display { font-family: var(--font-display); }
 }
 
 /* Leaflet override */
 .leaflet-container { font-family: var(--font-sans); border-radius: var(--radius); }
+
+/* Gradiente mesh fijo detrás de toda la app */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(55% 40% at 92% 8%, color-mix(in oklab, var(--mesh-orange) 55%, transparent), transparent 70%),
+    radial-gradient(75% 55% at 8% 28%, color-mix(in oklab, var(--mesh-blue) 75%, transparent), transparent 72%),
+    radial-gradient(70% 55% at 95% 62%, color-mix(in oklab, var(--mesh-violet) 65%, transparent), transparent 70%),
+    radial-gradient(50% 35% at 0% 100%, color-mix(in oklab, var(--mesh-orange) 45%, transparent), transparent 70%),
+    var(--background);
+}
+/* Los contenedores de página dejan ver el mesh */
+.min-h-screen.bg-background { background-color: transparent; }
+
+/* Glassmorphism: tarjetas y barras */
+.bg-surface, .bg-card {
+  background-image: linear-gradient(140deg, oklch(1 0 0 / 9%), transparent 45%);
+}
+.bg-card,
+.bg-surface:is(.rounded-xl, .rounded-2xl, .rounded-3xl, aside, header, nav, footer, section),
+.bg-accent:is(.rounded-xl, .rounded-2xl) {
+  backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: var(--glass-shadow);
+}
+.bg-popover { backdrop-filter: blur(18px) saturate(150%); }
+
+/* Tipografía de los diseños: títulos sin mayúsculas forzadas */
+.font-display.uppercase, h1.uppercase, h2.uppercase, h3.uppercase { text-transform: none; }
+
+/* Gráficas sobre fondo oscuro */
+.recharts-default-tooltip {
+  background-color: var(--popover) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 12px !important;
+  color: var(--popover-foreground);
+}
+.recharts-tooltip-label { color: var(--popover-foreground); }
+.recharts-cartesian-grid line { stroke: oklch(1 0 0 / 10%); }
+.recharts-text { fill: var(--muted-foreground); }
