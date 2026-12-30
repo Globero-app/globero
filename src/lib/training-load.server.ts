@@ -22,6 +22,8 @@ export interface TrainingLoadSummary {
   readiness_7d: number | null;
   readiness_14d: number | null;
   readiness_trend: "up" | "down" | "flat" | "unknown";
+  tsb_previous_month: number | null;
+  tsb_month_delta: number | null;
   daily: LoadPoint[];
 }
 
@@ -132,21 +134,58 @@ export function estimatePlanTss(plan: any, ftp: number | null, lthr: number | nu
   return Math.round((sumIf2Sec / 3600) * 100);
 }
 
-/** Serie diaria de TSS -> CTL/ATL exponenciales. */
-export function computeCtlAtl(daily: LoadPoint[], todayISO: string): { ctl: number; atl: number } {
+/** Mismo día del mes anterior, limitado al último día disponible de ese mes. */
+export function previousMonthDateISO(todayISO: string): string {
+  const today = new Date(`${todayISO}T12:00:00Z`);
+  const year = today.getUTCFullYear();
+  const month = today.getUTCMonth();
+  const day = today.getUTCDate();
+  const lastDayPreviousMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return isoDate(new Date(Date.UTC(year, month - 1, Math.min(day, lastDayPreviousMonth), 12)));
+}
+
+/** Serie diaria de TSS -> CTL/ATL/TSB y comparativa mensual de forma. */
+export function computeTrainingLoad(daily: LoadPoint[], todayISO: string): {
+  ctl: number;
+  atl: number;
+  tsb: number;
+  tsb_previous_month: number | null;
+  tsb_month_delta: number | null;
+} {
   const map = new Map(daily.map((d) => [d.date, d.tss]));
-  const start = new Date(`${todayISO}T12:00:00Z`).getTime() - 90 * DAY;
+  const todayMs = new Date(`${todayISO}T12:00:00Z`).getTime();
+  const start = todayMs - 90 * DAY;
+  const previousMonthDate = previousMonthDateISO(todayISO);
   let ctl = 0;
   let atl = 0;
+  let previousMonthTsb: number | null = null;
   const kC = 1 - Math.exp(-1 / 42);
   const kA = 1 - Math.exp(-1 / 7);
-  for (let t = start; t <= new Date(`${todayISO}T12:00:00Z`).getTime(); t += DAY) {
+  for (let t = start; t <= todayMs; t += DAY) {
     const iso = isoDate(new Date(t));
     const tss = map.get(iso) ?? 0;
     ctl = ctl + (tss - ctl) * kC;
     atl = atl + (tss - atl) * kA;
+    if (iso === previousMonthDate) {
+      previousMonthTsb = Math.round((Math.round(ctl * 10) / 10 - Math.round(atl * 10) / 10) * 10) / 10;
+    }
   }
-  return { ctl: Math.round(ctl * 10) / 10, atl: Math.round(atl * 10) / 10 };
+  const roundedCtl = Math.round(ctl * 10) / 10;
+  const roundedAtl = Math.round(atl * 10) / 10;
+  const tsb = Math.round((roundedCtl - roundedAtl) * 10) / 10;
+  const previous = daily.length ? previousMonthTsb : null;
+  return {
+    ctl: roundedCtl,
+    atl: roundedAtl,
+    tsb,
+    tsb_previous_month: previous,
+    tsb_month_delta: previous == null ? null : Math.round((tsb - previous) * 10) / 10,
+  };
+}
+
+export function computeCtlAtl(daily: LoadPoint[], todayISO: string): { ctl: number; atl: number } {
+  const { ctl, atl } = computeTrainingLoad(daily, todayISO);
+  return { ctl, atl };
 }
 
 /** Recopila métricas del ciclista para alimentar la generación. */
@@ -194,7 +233,7 @@ export async function buildTrainingLoad(supabase: any, userId: string, profile: 
   }
 
   const daily: LoadPoint[] = [...dailyMap.entries()].map(([date, tss]) => ({ date, tss })).sort((a, b) => a.date.localeCompare(b.date));
-  const { ctl, atl } = computeCtlAtl(daily, today);
+  const { ctl, atl, tsb, tsb_previous_month, tsb_month_delta } = computeTrainingLoad(daily, today);
 
   // Carga por semana (últimas 6, semanas de calendario continuas con relleno a 0)
   const weekMap = new Map<string, number>();
@@ -252,7 +291,9 @@ export async function buildTrainingLoad(supabase: any, userId: string, profile: 
   return {
     ctl,
     atl,
-    tsb: Math.round((ctl - atl) * 10) / 10,
+    tsb,
+    tsb_previous_month,
+    tsb_month_delta,
     weekly,
     ramp_pct,
     avg_weekly_tss_3w: Math.round(avg3),

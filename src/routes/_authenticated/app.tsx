@@ -7,11 +7,10 @@ import { intervalsSyncActivities } from "@/lib/intervals.functions";
 import { getTrainingLoad } from "@/lib/workouts.functions";
 import { getFtpTestStatus } from "@/lib/diag.functions";
 import { COMPETITION_SUMMARY_COLUMNS } from "@/lib/competition-summary";
-import { Flame, Bike, ChevronRight, Plus, Trash2, Activity, Timer, Heart } from "lucide-react";
+import { ChevronRight, Plus, Trash2, Timer } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { es, ca, fr, enGB, de } from "date-fns/locale";
-import { Skeleton } from "@/components/ui/skeleton";
 import { MaintenanceAlertsBanner } from "@/components/MaintenanceAlertsBanner";
 import { TodayPanel } from "@/components/TodayPanel";
 import { CoachBriefCard } from "@/components/CoachBriefCard";
@@ -55,15 +54,6 @@ function Dashboard() {
     queryKey: ["competitions", user?.id],
     queryFn: async () => {
       const { data } = await supabase.from("competitions").select(COMPETITION_SUMMARY_COLUMNS).eq("user_id", user!.id).order("date", { ascending: true });
-      return data ?? [];
-    },
-    enabled: !!user
-  });
-
-  const acts = useQuery({
-    queryKey: ["recent_activities", user?.id],
-    queryFn: async () => {
-      const { data } = await supabase.from("intervals_activities").select("*").eq("user_id", user!.id).order("start_date", { ascending: false }).limit(60);
       return data ?? [];
     },
     enabled: !!user
@@ -120,8 +110,8 @@ function Dashboard() {
 
   // CTL/ATL/TSB unificado: mismo motor que usa el generador de entrenamientos
   const ctl = load.data?.ctl ?? 0;
-  const atl = load.data?.atl ?? 0;
   const tsb = load.data?.tsb ?? 0;
+  const formDelta = load.data?.tsb_month_delta ?? null;
   const form = interpretTSB(tsb);
 
   // Proyección de CTL el día de la competición (decaimiento exponencial 42 días sin carga añadida)
@@ -179,7 +169,7 @@ function Dashboard() {
 
       <MaintenanceAlertsBanner />
 
-      <TodayPanel profile={profile.data} extra={<ConnectedDevicesCard profile={profile.data} />} beforeMenu={<>
+      <TodayPanel profile={profile.data} beforeMenu={<>
         <Link to="/ftp-test" className="block bg-surface border rounded-3xl p-4 sm:p-5">
           <p className="flex items-center justify-between text-sm text-muted-foreground"><span>⚡ FTP</span><ChevronRight className="size-4" /></p>
           <p className="mt-2 font-display text-3xl sm:text-4xl font-bold">{profile.data?.ftp ?? "—"}<span className="ml-1 text-lg text-muted-foreground">W</span></p>
@@ -189,6 +179,9 @@ function Dashboard() {
           <p className="flex items-center justify-between text-sm text-muted-foreground"><span>{tr("Forma (TSB)")}</span><ChevronRight className="size-4" /></p>
           <p className="mt-2 font-display text-3xl sm:text-4xl font-bold">{tsb > 0 ? "+" : ""}{tsb.toFixed(0)}</p>
           <p className="mt-2 text-xs text-muted-foreground">{form.title}</p>
+          <p className="mt-1 text-[11px] font-semibold text-primary" data-testid="form-month-comparison">
+            {formDelta == null ? tr("Sin datos del mes anterior") : `${formDelta > 0 ? "+" : ""}${Number(formDelta).toLocaleString(activeLang(), { maximumFractionDigits: 1 })} ${tr("vs. mes anterior")}`}
+          </p>
           <p className="mt-1 text-[11px] text-muted-foreground">{form.message}</p>
         </Link>
           {next &&
@@ -227,42 +220,15 @@ function Dashboard() {
       </>} />
 
       <CoachBriefCard />
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 [&>*]:min-w-0">
-        <StatCard label={tr("Carga (CTL)")} value={ctl > 0 ? ctl.toFixed(0) : "—"} sub="42 días" icon={Flame} />
-        <StatCard label={tr("Fatiga (ATL)")} value={atl.toFixed(0)} sub="7 días" icon={Heart} />
-        <StatCard label={tr("Actividades")} value={String(acts.data?.length ?? 0)} sub="últimas sincronizadas" icon={Activity} />
-        <StatCard label={tr("Competiciones")} value={String(comps.data?.length ?? 0)} sub="totales" icon={Bike} />
-      </div>
 
       {/* Competitions list */}
-      <section>
+      {!comps.isLoading && upcoming.length > 0 && <section>
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-display text-2xl font-bold uppercase tracking-tight">{tr("Salidas programadas")}</h2>
           <Link to="/competiciones" className="text-xs font-medium text-primary hover:underline flex items-center gap-1">
             <Plus className="size-4" /> {tr("Nueva")} 
           </Link>
         </div>
-        {comps.isLoading ?
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {Array.from({ length: 3 }).map((_, i) =>
-          <div key={i} className="bg-surface border rounded-xl p-5 space-y-3">
-                <Skeleton className="h-3 w-20" />
-                <Skeleton className="h-6 w-3/4" />
-                <div className="grid grid-cols-3 gap-3 pt-3 border-t">
-                  <Skeleton className="h-8" /><Skeleton className="h-8" /><Skeleton className="h-8" />
-                </div>
-                <Skeleton className="h-4 w-1/2" />
-              </div>
-          )}
-          </div> :
-        upcoming.length === 0 ?
-        <div className="border-2 border-dashed rounded-xl p-12 text-center">
-            <p className="text-sm text-muted-foreground mb-3">{tr("No hay próximas salidas programadas.")}</p>
-            <Link to="/competiciones" className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-semibold">
-              <Plus className="size-4" /> {tr("Crear primera ruta")} 
-          </Link>
-          </div> :
-
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {upcoming.map((c) =>
           <div key={c.id} className="group bg-surface border rounded-xl p-5 hover:border-primary/50 transition-colors">
@@ -288,21 +254,8 @@ function Dashboard() {
               </div>
           )}
           </div>
-        }
-      </section>
-    </div>);
-
-}
-
-function StatCard({ label, value, sub, icon: Icon, accent }: any) {
-  return (
-    <div className={`rounded-xl p-4 border ${accent ? "bg-accent text-accent-foreground border-accent" : "bg-surface"}`}>
-      <div className="flex items-center justify-between mb-2">
-        <p className={`text-[10px] font-mono uppercase tracking-widest ${accent ? "text-accent-foreground/60" : "text-muted-foreground"}`}>{label}</p>
-        <Icon className={`size-4 ${accent ? "text-primary" : "text-muted-foreground"}`} />
-      </div>
-      <p className="font-display text-2xl font-bold truncate">{value}</p>
-      <p className={`text-[10px] mt-0.5 ${accent ? "text-accent-foreground/60" : "text-muted-foreground"}`}>{sub}</p>
+      </section>}
+      <ConnectedDevicesCard profile={profile.data} />
     </div>);
 
 }

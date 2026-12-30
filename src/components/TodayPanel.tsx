@@ -24,7 +24,7 @@ const LABELS: Record<number, string> = {
 };
 
 /** Bloque "hoy": readiness en un toque + menú del día, sin salir del panel. */
-export function TodayPanel({ extra, beforeMenu, profile }: { extra?: ReactNode; beforeMenu?: ReactNode; profile?: any }) {
+export function TodayPanel({ beforeMenu, profile }: { beforeMenu?: ReactNode; profile?: any }) {
   const { user } = useAuth();
   const qc = useQueryClient();
   const today = madridToday();
@@ -196,7 +196,6 @@ export function TodayPanel({ extra, beforeMenu, profile }: { extra?: ReactNode; 
         }
       </Link>}
 
-      {extra && <div className={hasMenu ? "" : "col-span-2"}>{extra}</div>}
     </div>);
 
 }

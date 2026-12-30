@@ -1,5 +1,8 @@
 /* Traducciones por frase original en castellano: [ca, fr, en, de]. */
 export const PHRASES: Record<string, [string, string, string, string]> = {
+  "Total del año": ["Total de l'any", "Total de l'année", "Year total", "Jahressumme"],
+  "vs. mes anterior": ["vs. mes anterior", "vs. mois précédent", "vs. previous month", "ggü. Vormonat"],
+  "Sin datos del mes anterior": ["Sense dades del mes anterior", "Pas de données du mois précédent", "No previous-month data", "Keine Daten aus dem Vormonat"],
   "Registrar Readiness": ["Registrar Readiness", "Enregistrer le Readiness", "Log Readiness", "Readiness eintragen"],
   "Dispositivos conectados": ["Dispositius connectats", "Appareils connectés", "Connected devices", "Verbundene Geräte"],
   "Aún no has conectado ningún dispositivo.": ["Encara no has connectat cap dispositiu.", "Vous n'avez encore connecté aucun appareil.", "You haven't connected any device yet.", "Du hast noch kein Gerät verbunden."],

@@ -123,13 +123,13 @@ function ProgresoPage() {
           <div className="order-1! grid grid-cols-2 lg:grid-cols-4 gap-3 lg:basis-full!">
             <Kpi label="FTP" value={d.ftp != null ? `${d.ftp} W` : "—"} sub={tr("Perfil")} />
             <Kpi label="W/kg" value={d.ftp && d.weight_kg > 0 ? (d.ftp / d.weight_kg).toLocaleString(activeLang(), { maximumFractionDigits: 2 }) : "—"} sub={tr("FTP / peso")} />
-            <Kpi label={tr("Distancia")} value={d.records.longest_km != null ? `${d.records.longest_km} km` : "—"} sub={tr("Salida más larga ·") + " " + (d.records.longest_name ?? "—")} />
-            <Kpi label={tr("Desnivel")} value={d.records.elevation_m != null ? `${d.records.elevation_m.toLocaleString(activeLang())} m` : "—"} sub={tr("Más desnivel ·") + " " + (d.records.elevation_name ?? "—")} />
+            <Kpi label={tr("Distancia")} value={d.annual?.distance_km != null ? `${d.annual.distance_km.toLocaleString(activeLang(), { maximumFractionDigits: 1 })} km` : "—"} sub={d.annual ? `${tr("Total del año")} ${d.annual.year}` : "—"} />
+            <Kpi label={tr("Desnivel")} value={d.annual?.elevation_m != null ? `${d.annual.elevation_m.toLocaleString(activeLang())} m` : "—"} sub={d.annual ? `${tr("Total del año")} ${d.annual.year}` : "—"} />
           </div>
           <div className="order-3! grid grid-cols-2 lg:grid-cols-4 gap-3 lg:basis-full!">
             <Kpi label={tr("Fitness (CTL)")} value={Math.round(d.current.ctl)} sub={ctlDelta != null ? `${ctlDelta >= 0 ? "+" : ""}${ctlDelta} ${tr("en 30 días")}` : tr("42 días")} />
             <Kpi label={tr("Fatiga (ATL)")} value={Math.round(d.current.atl)} sub={tr("7 días")} />
-            <Kpi label={tr("Forma (TSB)")} value={Math.round(d.current.tsb)} sub={tsbLabel(d.current.tsb)} />
+            <Kpi label={tr("Forma (TSB)")} value={Math.round(d.current.tsb)} sub={`${tsbLabel(d.current.tsb)}${d.tsb_month_delta != null ? ` · ${d.tsb_month_delta > 0 ? "+" : ""}${Number(d.tsb_month_delta).toLocaleString(activeLang(), { maximumFractionDigits: 1 })} ${tr("vs. mes anterior")}` : ""}`} />
             <Kpi label={tr("Actividades")} value={d.records.activities_12m} sub={tr("últimos 12 meses")} />
           </div>
 

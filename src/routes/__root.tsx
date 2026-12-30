@@ -111,7 +111,7 @@ function RootShell({ children }: { children: ReactNode }) {
   // dominio canónico para que la sesión sobreviva a las publicaciones.
   const canonicalHost = `(function(){try{if(location.hostname==='www.globero.app'){location.replace('https://coach.globero.app'+location.pathname+location.search+location.hash);}}catch(e){}})();`;
   return (
-    <html lang="es" className="dark">
+    <html lang="es" className="dark" style={{ colorScheme: "dark" }}>
       <head>
         <HeadContent />
         <script dangerouslySetInnerHTML={{ __html: canonicalHost }} />

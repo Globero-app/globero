@@ -6,6 +6,7 @@ import {
   estimatePlanTss,
   isoDate,
   madridTodayISO,
+  previousMonthDateISO,
   weekStart,
 } from "./training-load.server";
 
@@ -18,6 +19,36 @@ export interface ProgressPoint {
   atl: number;
   tsb: number;
   projected?: boolean;
+}
+
+export interface AnnualActivityTotals {
+  year: number;
+  distance_km: number;
+  elevation_m: number;
+  activities: number;
+}
+
+/** Totales del año natural de Madrid; no confunde récords individuales con acumulados. */
+export function annualActivityTotals(activities: any[], todayISO: string): AnnualActivityTotals {
+  const year = Number(todayISO.slice(0, 4));
+  const prefix = `${year}-`;
+  let distanceM = 0;
+  let elevationM = 0;
+  let count = 0;
+  for (const activity of activities) {
+    if (!String(activity?.start_date ?? "").startsWith(prefix)) continue;
+    const distance = Number(activity?.distance);
+    const elevation = Number(activity?.total_elevation_gain);
+    if (Number.isFinite(distance) && distance > 0) distanceM += distance;
+    if (Number.isFinite(elevation) && elevation > 0) elevationM += elevation;
+    count += 1;
+  }
+  return {
+    year,
+    distance_km: Math.round(distanceM / 100) / 10,
+    elevation_m: Math.round(elevationM),
+    activities: count,
+  };
 }
 
 export interface PowerPr {
@@ -265,6 +296,9 @@ export async function buildProgress(supabase: any, userId: string, profile: any)
   );
 
   const todayPoint = series.find((point) => point.date === today);
+  const previousMonthTsb = dailyMap.size
+    ? series.find((point) => point.date === previousMonthDateISO(today))?.tsb ?? null
+    : null;
   // ── ACWR (carga aguda 7d / crónica 28d, media móvil) ──────────────
   const realSeries = series.filter((p) => !p.projected);
   const acwr: { date: string; acwr: number | null; acute: number; chronic: number }[] = [];
@@ -288,6 +322,9 @@ export async function buildProgress(supabase: any, userId: string, profile: any)
     prs,
     current: todayPoint ? { ctl: todayPoint.ctl, atl: todayPoint.atl, tsb: todayPoint.tsb } : { ctl: 0, atl: 0, tsb: 0 },
     ctl_30d_ago: series.find((point) => point.date === isoDate(new Date(todayMs - 30 * DAY)))?.ctl ?? null,
+    tsb_previous_month: previousMonthTsb,
+    tsb_month_delta: previousMonthTsb == null ? null : Math.round(((todayPoint?.tsb ?? 0) - previousMonthTsb) * 10) / 10,
+    annual: annualActivityTotals(activities, today),
     records: {
       longest_km: longest ? Math.round(Number(longest.distance) / 100) / 10 : null,
       longest_name: longest?.name ?? null,

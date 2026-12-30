@@ -4,6 +4,8 @@ import {
   estimateActivityTss,
   estimatePlanTss,
   computeCtlAtl,
+  computeTrainingLoad,
+  previousMonthDateISO,
   prescribeWeek,
   baseWeeklyTss,
   type TrainingLoadSummary,
@@ -117,11 +119,33 @@ describe("computeCtlAtl", () => {
   });
 });
 
+describe("comparación mensual de forma", () => {
+  it("usa el mismo día del mes anterior y ajusta meses cortos", () => {
+    expect(previousMonthDateISO("2026-12-30")).toBe("2026-11-30");
+    expect(previousMonthDateISO("2026-03-31")).toBe("2026-02-28");
+    expect(previousMonthDateISO("2027-01-15")).toBe("2026-12-15");
+  });
+
+  it("devuelve la diferencia absoluta de TSB sin usar porcentajes engañosos", () => {
+    const daily = [{ date: "2026-11-30", tss: 120 }, { date: "2026-12-30", tss: 40 }];
+    const result = computeTrainingLoad(daily, "2026-12-30");
+    expect(result.tsb_previous_month).not.toBeNull();
+    expect(result.tsb_month_delta).toBe(Math.round((result.tsb - result.tsb_previous_month!) * 10) / 10);
+  });
+
+  it("no inventa una comparativa cuando no hay historial", () => {
+    const result = computeTrainingLoad([], "2026-12-30");
+    expect(result.tsb_previous_month).toBeNull();
+    expect(result.tsb_month_delta).toBeNull();
+  });
+});
+
 function load(partial: Partial<TrainingLoadSummary>): TrainingLoadSummary {
   return {
     ctl: 50, atl: 50, tsb: 0, weekly: [], ramp_pct: null,
     avg_weekly_tss_3w: 300, adherence_pct: 90, planned_28d: 12, completed_28d: 11,
-    avg_rpe: 3, readiness_7d: 3.5, readiness_14d: 3.5, readiness_trend: "flat", daily: [],
+    avg_rpe: 3, readiness_7d: 3.5, readiness_14d: 3.5, readiness_trend: "flat",
+    tsb_previous_month: null, tsb_month_delta: null, daily: [],
     ...partial,
   };
 }
