@@ -60,11 +60,12 @@ function NutritionPage() {
     { view: "fueling", label: fuelT("calc"), icon: Droplets },
     { view: "mixes", label: mixT(0), icon: FlaskConical },
   ] as const;
-  return <div className="min-w-0 space-y-6">
+  return <div className="nutrition-page relative isolate min-w-0 space-y-6">
     <div>
       {view && <Button asChild variant="ghost" size="sm" className="mb-3"><Link to="/menus" search={{ view: undefined }}><ArrowLeft />{backLabel}</Link></Button>}
       <h1 className="font-display text-3xl font-bold uppercase">{t("nav.nutrition")}</h1>
     </div>
+    {!view && <NutritionToday />}
     {!view ? <div className="grid min-w-0 grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 [&>*:first-child]:col-span-2 md:[&>*:first-child]:col-span-1">
       {options.map(({ view: target, label, icon: Icon }) => <Button key={target} asChild variant="outline" className="h-auto min-h-28 min-w-0 justify-start whitespace-normal rounded-xl bg-surface p-5 text-left hover:border-primary/50">
         <Link to="/menus" search={{ view: target }}>

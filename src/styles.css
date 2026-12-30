@@ -150,3 +150,18 @@ body::before {
 .recharts-tooltip-label { color: var(--popover-foreground); }
 .recharts-cartesian-grid line { stroke: oklch(1 0 0 / 10%); }
 .recharts-text { fill: var(--muted-foreground); }
+
+/* La referencia de Nutrición tiene un mesh más fresco, sin alterar los tokens compartidos. */
+.nutrition-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 10% 18%, color-mix(in oklab, var(--chart-2) 40%, transparent), transparent 65%),
+    radial-gradient(ellipse at 90% 78%, color-mix(in oklab, var(--primary) 35%, transparent), transparent 65%);
+}
+.nutrition-bento > .bg-surface {
+  background-image: linear-gradient(135deg, color-mix(in oklab, var(--chart-2) 16%, transparent), transparent 70%);
+}

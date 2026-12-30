@@ -50,14 +50,15 @@ export function NutritionToday() {
   const tolerance: GutTolerance = ["low", "medium", "high"].includes(profile.data?.gut_tolerance) ? profile.data.gut_tolerance : "medium";
   const fuel = minutes > 0 ? buildFuelPlan(minutes, intensity, tolerance, indoor) : null;
   const weight = Number(profile.data?.weight_kg) || 0;
+  const hasWeight = Number.isFinite(weight) && weight > 0;
   const water = dailyHydration({ weightKg: weight, rideMinutes: minutes, intensityFactor: intensity, indoor });
   const day = menu.data?.day;
   const macros = day ? dayMacros(day) : null;
 
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4 [&>*]:min-w-0" data-testid="nutrition-today">
+    <div className="nutrition-bento grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4 [&>*]:min-w-0" data-testid="nutrition-today">
       {macros &&
-      <div className="col-span-2 flex items-center justify-between gap-4 bg-surface border rounded-2xl p-5">
+      <div className="col-span-2 lg:col-span-4 order-0 flex items-center justify-between gap-4 bg-surface border rounded-3xl p-5 sm:p-6">
           <div className="min-w-0">
             <p className="text-sm font-semibold text-muted-foreground">{tr("Hoy")}</p>
             <p className="font-display text-4xl font-bold leading-tight">{macros.kcal.toLocaleString(activeLang())} <span className="text-lg font-semibold text-muted-foreground">kcal</span></p>
@@ -76,36 +77,36 @@ export function NutritionToday() {
         </div>
       }
 
-      <div className={`${fuel ? "" : "col-span-2"} bg-surface border rounded-2xl p-5`} data-testid="hydration-card">
+      <div className={`${fuel ? "" : "col-span-2"} order-2 bg-surface border rounded-3xl p-4 sm:p-5`} data-testid="hydration-card">
         <p className="flex items-center gap-2 text-sm font-semibold"><Droplet className="size-4 shrink-0 text-primary" /> {tr("Hidratación")}</p>
-        <p className="mt-2 font-display text-3xl font-bold leading-tight">{liters(water.totalMl)} <span className="text-base font-semibold text-muted-foreground">L</span></p>
+        <p className="mt-2 font-display text-2xl sm:text-3xl font-bold leading-tight">{liters(water.totalMl)} <span className="text-base font-semibold text-muted-foreground">L</span></p>
         <p className="mt-1 text-xs text-muted-foreground">
-          {tr("Objetivo de hoy")}: {liters(water.baseMl)} L {tr("por tu peso")}{water.rideMl > 0 ? ` + ${liters(water.rideMl)} L ${tr("del entreno")}` : ""}.
+          {tr("Objetivo de hoy")}: {liters(water.baseMl)} L {hasWeight ? tr("por tu peso") : "(70 kg)"}{water.rideMl > 0 ? ` + ${liters(water.rideMl)} L ${tr("del entreno")}` : ""}.
         </p>
-        {!weight && <p className="mt-1 text-[11px] text-muted-foreground">{tr("Calculado con 70 kg: indica tu peso en Perfil para afinarlo.")}</p>}
+        {profile.isSuccess && !hasWeight && <Link to="/perfil" search={{ tab: undefined }} className="mt-3 block rounded-xl border border-primary/40 bg-primary/10 p-3 text-xs font-medium leading-relaxed text-foreground" data-testid="hydration-weight-notice">{tr("Calculado con 70 kg: indica tu peso en Perfil para afinarlo.")} <ChevronRight className="inline size-3.5" /></Link>}
       </div>
 
       {fuel &&
-      <Link to="/menus" search={{ view: "fueling" }} className="block bg-surface border rounded-2xl p-5 hover:border-primary/50 transition-colors">
+      <Link to="/menus" search={{ view: "fueling" }} className="order-2 block bg-surface border rounded-3xl p-4 sm:p-5 hover:border-primary/50 transition-colors">
           <p className="flex items-center gap-2 text-sm font-semibold"><Bike className="size-4 shrink-0 text-primary" /> <span className="min-w-0 flex-1 truncate">{tr("Durante la salida")}</span><ChevronRight className="size-4 shrink-0 text-muted-foreground" /></p>
-          <p className="mt-2 font-display text-3xl font-bold leading-tight">{fuel.carbsPerHour} <span className="text-base font-semibold text-muted-foreground">g CH/h</span></p>
+          <p className="mt-2 font-display text-2xl sm:text-3xl font-bold leading-tight">{fuel.carbsPerHour} <span className="text-base font-semibold text-muted-foreground">g CH/h</span></p>
           <p className="mt-1 text-xs text-muted-foreground">{fuel.fluidPerHour} ml/h · {minutes} min</p>
         </Link>
       }
 
       {day &&
-      <div className="col-span-2 lg:col-span-4 grid grid-cols-2 gap-3 md:grid-cols-5 lg:gap-4 [&>*]:min-w-0 [&>*:first-child]:col-span-2 md:[&>*:first-child]:col-span-1">
+      <div className="order-1 col-span-2 lg:col-span-4 grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-4 [&>*]:min-w-0">
       {MEALS.map((m) => {
         const meal = day[m.key];
         if (!meal) return null;
         return (
-          <div key={m.key} className="overflow-hidden bg-surface border rounded-2xl">
-            <img src={mealPhotoUrl(m.key, meal.nombre, meal.ingredientes)} alt="" loading="lazy" width={720} height={540} className="h-32 w-full object-cover" />
-            <div className="p-3">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-primary">{tr(m.label)}</p>
-              <p className="mt-0.5 line-clamp-2 text-sm font-semibold">{meal.nombre}</p>
-              <p className="mt-1 text-xs text-muted-foreground">{Math.round(meal.macros?.calorias_kcal ?? 0)} kcal</p>
+          <div key={m.key} className="flex flex-col overflow-hidden bg-surface border rounded-3xl">
+            <div className="p-4 sm:p-5">
+              <p className="text-sm font-bold text-primary">{tr(m.label)}</p>
+              <p className="mt-2 line-clamp-2 text-sm font-semibold min-h-10">{meal.nombre}</p>
+              <p className="mt-2 font-display text-2xl font-bold">{Math.round(meal.macros?.calorias_kcal ?? 0)} <span className="text-xs font-normal text-muted-foreground">kcal</span></p>
             </div>
+            <img src={mealPhotoUrl(m.key, meal.nombre, meal.ingredientes)} alt="" loading={m.key === "desayuno" ? undefined : "lazy"} fetchPriority={m.key === "desayuno" ? "high" : undefined} width={720} height={540} className="mt-auto h-36 sm:h-44 w-full object-cover" />
           </div>);
       })}
       </div>

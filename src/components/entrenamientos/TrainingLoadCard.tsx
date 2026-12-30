@@ -19,16 +19,16 @@ export function TrainingLoadCard() {
   const tsb = Number(load.tsb ?? 0);
   const form = tsb > 10 ? { t: "Fresco", c: "text-emerald-400" } : tsb > -10 ? { t: "Equilibrado", c: "text-sky-400" } : tsb > -25 ? { t: "Cargado", c: "text-amber-400" } : { t: "Muy fatigado", c: "text-red-400" };
   return (
-    <div className="bg-surface border rounded-xl p-5">
+    <div className="bg-surface border rounded-3xl p-3 sm:p-5">
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <h2 className="font-display text-lg font-bold uppercase">{tr("Estado de forma")}</h2>
+        <h2 className="font-display text-base sm:text-lg font-bold uppercase">{tr("Estado de forma")}</h2>
         {block?.focus &&
         <span className="text-[10px] font-mono uppercase bg-secondary px-2 py-0.5 rounded"> {tr("Bloque")} 
           {tr(FOCUS_LABEL[block.focus] ?? block.focus)} {tr("· semana")} {block.week_index ?? 1}/4
           </span>
         }
       </div>
-      <div className="grid grid-cols-3 gap-3 mt-4">
+      <div className="grid grid-cols-3 gap-1 sm:gap-3 mt-4">
         <Metric label={tr("Fitness (CTL)")} value={Math.round(load.ctl ?? 0)} />
         <Metric label={tr("Fatiga (ATL)")} value={Math.round(load.atl ?? 0)} />
         <Metric label={tr("Forma (TSB)")} value={Math.round(tsb)} className={form.c} />
@@ -44,9 +44,9 @@ export function TrainingLoadCard() {
 
 function Metric({ label, value, className }: {label: string;value: number;className?: string;}) {
   return (
-    <div className="rounded-lg bg-secondary/50 p-3 text-center">
-      <p className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">{label}</p>
-      <p className={`font-display text-2xl font-bold ${className ?? ""}`}>{value}</p>
+    <div className="min-w-0 rounded-lg bg-secondary/50 p-1.5 sm:p-3 text-center">
+      <p className="text-[8px] sm:text-[10px] uppercase tracking-wide font-semibold text-muted-foreground">{label}</p>
+      <p className={`font-display text-lg sm:text-2xl font-bold ${className ?? ""}`}>{value}</p>
     </div>);
 
 }

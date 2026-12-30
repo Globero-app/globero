@@ -84,24 +84,24 @@ function EntrenamientosPage() {
   });
 
   return (
-    <div className="space-y-8">
+    <div className="flex flex-col gap-5">
       <div>
         <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-muted-foreground">{t("workouts.eyebrow")}</p>
         <h1 className="font-display text-2xl sm:text-4xl font-bold uppercase tracking-tight">{t("nav.workouts")}</h1>
       </div>
 
-      <div className="grid gap-4 items-stretch lg:grid-cols-2 empty:hidden [&>*]:min-w-0 lg:[&>*:last-child:nth-child(odd)]:col-span-2">
+      {!workouts.data?.length && <div className="order-2 grid grid-cols-2 gap-3 [&>*]:min-w-0">
         <TrainingLoadCard />
         <WeekZonesCard workouts={workouts.data ?? []} refs={{ ftp, lthr, maxHr }} />
-        <ThresholdsSection />
-      </div>
+      </div>}
+      <div className="order-3"><ThresholdsSection /></div>
 
-      <RescheduleProposals />
+      <div className="order-3"><RescheduleProposals /></div>
 
-      <WorkoutGenerator profile={profile.data} />
+      <div className="order-4"><WorkoutGenerator profile={profile.data} /></div>
 
       {/* Lista */}
-      <div className="space-y-3">
+      <div className="order-1 space-y-3">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <h2 className="font-display text-lg font-bold uppercase">{t("workouts.yours")}</h2>
           <button
@@ -181,10 +181,14 @@ function EntrenamientosPage() {
                   </p>
                 </div>
               }
-              <div className="grid gap-3 items-start xl:grid-cols-2 [&>*]:min-w-0">
-              {list.map((w: any) =>
+              <div className="grid grid-cols-2 gap-3 items-start [&>*]:min-w-0">
+              <div className="order-1 col-span-2 grid grid-cols-2 gap-3 [&>*]:min-w-0">
+                <TrainingLoadCard />
+                <WeekZonesCard workouts={workouts.data ?? []} refs={{ ftp, lthr, maxHr }} />
+              </div>
+              {list.map((w: any, i: number) =>
+              <div key={w.id} className={i === 0 ? "order-0 col-span-2" : "order-2 col-span-2 xl:col-span-1"}>
               <WorkoutCard
-                key={w.id}
                 w={w}
                 ftp={ftp}
                 refs={{ ftp, lthr, maxHr }}
@@ -232,7 +236,7 @@ function EntrenamientosPage() {
                   qc.invalidateQueries({ queryKey: ["workouts"] });
                   qc.invalidateQueries({ queryKey: ["calendar"] });
                 }} />
-
+              </div>
               )}
               </div>
             </>);

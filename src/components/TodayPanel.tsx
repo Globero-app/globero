@@ -11,6 +11,9 @@ import type { ReactNode } from "react";
 import { Donut } from "@/components/ui/donut";
 import { activeLang } from "@/lib/i18n";
 import { dayMacros, madridToday, useTodayMenu } from "@/lib/use-today-menu";
+import { getTodayWorkout } from "@/lib/adjust.functions";
+import { WorkoutIntervalsChart } from "@/components/entrenamientos/WorkoutIntervalsChart";
+import { workoutPowerSteps } from "@/lib/workout-power";
 
 const LABELS: Record<number, string> = {
   1: "Nada preparado",
@@ -21,7 +24,7 @@ const LABELS: Record<number, string> = {
 };
 
 /** Bloque "hoy": readiness en un toque + menú del día, sin salir del panel. */
-export function TodayPanel({ extra }: { extra?: ReactNode }) {
+export function TodayPanel({ extra, beforeMenu, profile }: { extra?: ReactNode; beforeMenu?: ReactNode; profile?: any }) {
   const { user } = useAuth();
   const qc = useQueryClient();
   const today = madridToday();
@@ -44,6 +47,15 @@ export function TodayPanel({ extra }: { extra?: ReactNode }) {
   });
 
   const menu = useTodayMenu();
+  const getToday = useServerFn(getTodayWorkout);
+  const workout = useQuery({
+    queryKey: ["today-workout", user?.id],
+    queryFn: () => getToday({ data: {} } as any),
+    enabled: !!user,
+    retry: false,
+    staleTime: 60_000
+  });
+  const w: any = workout.data;
 
   const m = useMutation({
     mutationFn: (score: number) => save({ data: { score, note: null } }),
@@ -74,9 +86,9 @@ export function TodayPanel({ extra }: { extra?: ReactNode }) {
   const hasMenu = !!menu.data?.hasPlan;
 
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-4 [&>*]:min-w-0">
-      <div className="col-span-2 lg:col-span-1 bg-surface border rounded-2xl p-5" data-testid="readiness-card">
-        <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-muted-foreground flex items-center gap-2">
+    <div className="grid grid-cols-2 gap-3 lg:gap-4 [&>*]:min-w-0" data-testid="home-bento">
+      <div className="bg-surface border rounded-3xl p-4 sm:p-5" data-testid="readiness-card">
+        <p className="text-sm font-semibold text-muted-foreground flex items-center gap-2">
           <HeartPulse className="size-3.5 text-primary" /> {tr("Readiness de hoy")}
         </p>
         {pendingDeletionId ?
@@ -99,7 +111,7 @@ export function TodayPanel({ extra }: { extra?: ReactNode }) {
             </div>
           </div> :
         readiness.data ?
-        <div className="mt-4 flex items-center gap-4">
+        <div className="mt-4 flex flex-col items-center gap-3 text-center sm:flex-row sm:text-left">
             <Donut size={112} stroke={11} gradient total={5} segments={[{ value: readiness.data.score }]}>
               <span>
                 <span className="block font-display text-4xl font-bold leading-none" data-testid="readiness-score">{readiness.data.score}</span>
@@ -117,7 +129,7 @@ export function TodayPanel({ extra }: { extra?: ReactNode }) {
             </div>
           </div> :
 
-        <div className="mt-4 flex items-center gap-4">
+        <div className="mt-4 flex flex-col items-center gap-3 text-center sm:flex-row sm:text-left">
             <Donut size={112} stroke={11} total={5} segments={[]}>
               <span>
                 <span className="block font-display text-4xl font-bold leading-none text-muted-foreground">–</span>
@@ -146,6 +158,17 @@ export function TodayPanel({ extra }: { extra?: ReactNode }) {
           </div>
         }
       </div>
+
+      <div className="bg-surface border rounded-3xl p-4 sm:p-5" data-testid="home-workout">
+        <Link to="/entrenamientos" className="flex items-center justify-between text-sm text-muted-foreground">{tr("Hoy")} <span aria-hidden="true">›</span></Link>
+        {w ? <>
+          <h2 className="mt-3 font-display text-lg sm:text-2xl font-bold leading-tight">{w.plan?.title ?? w.plan?.name ?? tr("Entrenamiento")}</h2>
+          <p className="mt-2 text-xs text-muted-foreground">{w.duration_minutes} min{w.planned_tss != null ? ` · ${Math.round(w.planned_tss)} TSS` : ""}</p>
+          <WorkoutIntervalsChart steps={workoutPowerSteps(w.plan?.steps ?? [], w.bike_type === "rodillo" || !!w.plan?.indoor)} refs={{ ftp: profile?.ftp ?? null, lthr: profile?.lthr ?? null, maxHr: profile?.max_hr ?? null }} />
+        </> : <p className="mt-4 text-sm text-muted-foreground">{workout.isLoading ? tr("Cargando…") : tr("No hay entrenamiento para hoy.")}</p>}
+      </div>
+
+      {beforeMenu}
 
       {hasMenu && <Link to="/menus" search={{ view: "menus" }} className="block bg-surface border rounded-2xl p-5 hover:border-primary/50 transition-colors" data-testid="menu-today-card">
         <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-muted-foreground flex items-center gap-2">

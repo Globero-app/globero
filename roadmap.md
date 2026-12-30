@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Aproximar Inicio, Entrenamientos, Nutrición y Progreso a las referencias conservando operaciones; aviso enlazado a Perfil con hidratación estimada a 70 kg. Ocho comprobaciones visuales móvil/escritorio con datos simulados y estados sin peso/con peso/sin Readiness; 381 pruebas correctas. No réplica exacta: Readiness sigue 1–5, hidratación sin registro de consumo, métricas de distancia/desnivel son récords de salida (no totales anuales); periodos y navegación existentes conservados. Publicación y cuenta real pendientes.
+
 - [x] Diseños bento: anillo de Readiness, menú de hoy con kcal, dispositivos conectados y altimetría en Inicio; rosquilla de zonas semanal; hidratación y fotos fijas de platos en Nutrición; cuadrícula en Readiness, Actividades, Perfil y Ajustes. Comprobado en pantalla con datos simulados; pendiente de publicación.
 - [ ] Repasar las pantallas nuevas con una cuenta real: Supabase externo no permite abrir sesión de prueba.
 

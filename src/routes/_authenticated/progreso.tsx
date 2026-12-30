@@ -91,13 +91,13 @@ function ProgresoPage() {
         <h1 className="font-display text-3xl font-bold uppercase tracking-tight mt-1">{tr("Progreso")}</h1>
       </div>
 
-      <div className="flex border-b" role="tablist" aria-label={tr("Progreso")}>
+      <div className="flex rounded-full border bg-surface p-1" role="tablist" aria-label={tr("Progreso")}>
         <Link
           to="/progreso"
           search={{ vista: undefined }}
           role="tab"
           aria-selected={vista === "progreso"}
-          className={`px-4 py-2 text-sm font-semibold border-b-2 ${vista === "progreso" ? "border-primary text-primary" : "border-transparent text-muted-foreground"}`}
+          className={`flex-1 rounded-full px-4 py-2 text-center text-sm font-semibold border-2 ${vista === "progreso" ? "border-primary bg-primary/20 text-foreground" : "border-transparent text-muted-foreground"}`}
         >
           {tr("Progreso")}
         </Link>
@@ -106,7 +106,7 @@ function ProgresoPage() {
           search={{ vista: "semanal" }}
           role="tab"
           aria-selected={vista === "semanal"}
-          className={`px-4 py-2 text-sm font-semibold border-b-2 ${vista === "semanal" ? "border-primary text-primary" : "border-transparent text-muted-foreground"}`}
+          className={`flex-1 rounded-full px-4 py-2 text-center text-sm font-semibold border-2 ${vista === "semanal" ? "border-primary bg-primary/20 text-foreground" : "border-transparent text-muted-foreground"}`}
         >
           {tr("Resumen semanal")}
         </Link>
@@ -114,27 +114,33 @@ function ProgresoPage() {
 
       {vista === "semanal" ? <WeeklySummary /> : <>
 
-      {th.data && <ThresholdCard status={th.data as any} />}
+
 
       {q.isLoading ?
       <Skeleton className="h-72 w-full rounded-xl" /> :
       !d ? null :
-      <div className="flex flex-wrap gap-4 [&>*]:min-w-0 [&>*]:grow [&>*]:basis-full lg:[&>*]:basis-[calc(50%-0.5rem)]">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:basis-full!">
+      <div className="flex flex-wrap gap-4 [&>*]:order-3 [&>*]:min-w-0 [&>*]:grow [&>*]:basis-full lg:[&>*]:basis-[calc(50%-0.5rem)]">
+          <div className="order-1! grid grid-cols-2 lg:grid-cols-4 gap-3 lg:basis-full!">
+            <Kpi label="FTP" value={d.ftp != null ? `${d.ftp} W` : "—"} sub={tr("Perfil")} />
+            <Kpi label="W/kg" value={d.ftp && d.weight_kg > 0 ? (d.ftp / d.weight_kg).toLocaleString(activeLang(), { maximumFractionDigits: 2 }) : "—"} sub={tr("FTP / peso")} />
+            <Kpi label={tr("Distancia")} value={d.records.longest_km != null ? `${d.records.longest_km} km` : "—"} sub={tr("Salida más larga ·") + " " + (d.records.longest_name ?? "—")} />
+            <Kpi label={tr("Desnivel")} value={d.records.elevation_m != null ? `${d.records.elevation_m.toLocaleString(activeLang())} m` : "—"} sub={tr("Más desnivel ·") + " " + (d.records.elevation_name ?? "—")} />
+          </div>
+          <div className="order-3! grid grid-cols-2 lg:grid-cols-4 gap-3 lg:basis-full!">
             <Kpi label={tr("Fitness (CTL)")} value={Math.round(d.current.ctl)} sub={ctlDelta != null ? `${ctlDelta >= 0 ? "+" : ""}${ctlDelta} ${tr("en 30 días")}` : tr("42 días")} />
             <Kpi label={tr("Fatiga (ATL)")} value={Math.round(d.current.atl)} sub={tr("7 días")} />
             <Kpi label={tr("Forma (TSB)")} value={Math.round(d.current.tsb)} sub={tsbLabel(d.current.tsb)} />
             <Kpi label={tr("Actividades")} value={d.records.activities_12m} sub={tr("últimos 12 meses")} />
           </div>
 
-          <section className="bg-surface border rounded-xl p-4 sm:p-5 lg:basis-full!">
+          <section className="order-0! bg-surface border rounded-3xl p-4 sm:p-5 lg:basis-full!">
             <h2 className="font-display text-lg font-bold uppercase flex items-center gap-2">
               <TrendingUp className="size-4 text-primary" /> {tr("PMC · Gestión del rendimiento")}
             </h2>
             <p className="text-xs text-muted-foreground mt-1">
               {tr("Histórico de 6 meses y proyección de 6 semanas según tus entrenamientos planificados. La zona sombreada es la previsión.")}
             </p>
-            <div className="h-80 mt-4 -ml-5 sm:-ml-4">
+            <div className="h-56 sm:h-80 mt-4 -ml-5 sm:-ml-4">
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={chartData}>
                   <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
@@ -155,12 +161,12 @@ function ProgresoPage() {
                   <ReferenceArea x1={projectionStartLabel} x2={projectionEndLabel} fill="var(--muted)" fillOpacity={0.45} ifOverflow="extendDomain" />
                   <ReferenceLine x={projectionStartLabel} stroke="var(--foreground)" strokeDasharray="3 3" label={{ value: tr("Hoy"), position: "insideTopRight", fontSize: 10, fill: "var(--muted-foreground)" }} />
                   <ReferenceLine y={0} stroke="var(--border)" />
-                  <Line type="monotone" dataKey="ctlReal" name={tr("Fitness (CTL)")} stroke="var(--chart-2)" dot={false} strokeWidth={2.25} connectNulls={false} />
-                  <Line type="monotone" dataKey="atlReal" name={tr("Fatiga (ATL)")} stroke="var(--destructive)" dot={false} strokeWidth={1.75} connectNulls={false} />
-                  <Line type="monotone" dataKey="tsbReal" name={tr("Forma (TSB)")} stroke="var(--chart-3)" dot={false} strokeWidth={1.75} connectNulls={false} />
-                  <Line type="monotone" dataKey="ctlProjected" name={tr("Fitness proyectado")} stroke="var(--chart-2)" strokeDasharray="6 4" dot={false} strokeWidth={2.25} connectNulls={false} legendType="none" />
-                  <Line type="monotone" dataKey="atlProjected" name={tr("Fatiga proyectada")} stroke="var(--destructive)" strokeDasharray="6 4" dot={false} strokeWidth={1.75} connectNulls={false} legendType="none" />
-                  <Line type="monotone" dataKey="tsbProjected" name={tr("Forma proyectada")} stroke="var(--chart-3)" strokeDasharray="6 4" dot={false} strokeWidth={1.75} connectNulls={false} legendType="none" />
+                  <Line type="monotone" dataKey="ctlReal" name={tr("Fitness (CTL)")} stroke="var(--primary)" dot={false} strokeWidth={2.25} connectNulls={false} />
+                  <Line type="monotone" dataKey="atlReal" name={tr("Fatiga (ATL)")} stroke="var(--primary-glow)" dot={false} strokeWidth={1.75} connectNulls={false} />
+                  <Line type="monotone" dataKey="tsbReal" name={tr("Forma (TSB)")} stroke="var(--brand)" dot={false} strokeWidth={1.75} connectNulls={false} />
+                  <Line type="monotone" dataKey="ctlProjected" name={tr("Fitness proyectado")} stroke="var(--primary)" strokeDasharray="6 4" dot={false} strokeWidth={2.25} connectNulls={false} legendType="none" />
+                  <Line type="monotone" dataKey="atlProjected" name={tr("Fatiga proyectada")} stroke="var(--primary-glow)" strokeDasharray="6 4" dot={false} strokeWidth={1.75} connectNulls={false} legendType="none" />
+                  <Line type="monotone" dataKey="tsbProjected" name={tr("Forma proyectada")} stroke="var(--brand)" strokeDasharray="6 4" dot={false} strokeWidth={1.75} connectNulls={false} legendType="none" />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
@@ -169,7 +175,7 @@ function ProgresoPage() {
             </p>
           </section>
 
-          <div className="lg:basis-full!"><FtpHistoryChart history={d.ftp_history ?? []} weightKg={d.weight_kg ?? null} /></div>
+          <div className="order-4! lg:basis-full!"><FtpHistoryChart history={d.ftp_history ?? []} weightKg={d.weight_kg ?? null} /></div>
 
           <section className="bg-surface border rounded-xl p-5">
             <h2 className="font-display text-lg font-bold uppercase">{tr("Carga semanal (TSS)")}</h2>
@@ -267,7 +273,7 @@ function ProgresoPage() {
             </section>
         }
 
-          <section className="bg-surface border rounded-xl p-5 lg:basis-full!">
+          <section className="order-2! bg-surface border rounded-3xl p-5 lg:basis-full!">
             <h2 className="font-display text-lg font-bold uppercase flex items-center gap-2">
               <Zap className="size-4 text-primary" /> {tr("Curva de potencia (mean-max, 12 meses)")}
             </h2>
@@ -342,11 +348,12 @@ function ProgresoPage() {
             </div>
           </section>
 
-          <p className="text-xs text-muted-foreground lg:basis-full!">
+          <p className="order-6! text-xs text-muted-foreground lg:basis-full!">
             {tr("¿Quieres ajustar la sesión de hoy? Hazlo desde el")} <Link to="/app" className="text-primary hover:underline">{tr("panel")}</Link>.
           </p>
         </div>
       }
+      {th.data && <ThresholdCard status={th.data as any} />}
       </>}
     </div>);
 
@@ -358,10 +365,10 @@ function tsbLabel(tsb: number) {
 
 function Kpi({ label, value, sub }: {label: string;value: number | string;sub?: string;}) {
   return (
-    <div className="bg-surface border rounded-xl p-4">
+    <div className="bg-surface border rounded-3xl p-4 sm:p-5">
       <p className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">{label}</p>
       <p className="font-display text-3xl font-bold mt-1">{value}</p>
-      {sub && <p className="text-[11px] text-muted-foreground">{sub}</p>}
+      {sub && <p className="text-[11px] text-muted-foreground line-clamp-2">{sub}</p>}
     </div>);
 
 }

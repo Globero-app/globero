@@ -25,6 +25,15 @@ describe("weekly time per zone", () => {
 });
 
 describe("daily hydration target", () => {
+  it("uses a 70 kg base when the profile has no weight", () => {
+    expect(dailyHydration({}).baseMl).toBe(2450);
+    expect(dailyHydration({ weightKg: null }).baseMl).toBe(2450);
+    expect(dailyHydration({ weightKg: 0 }).baseMl).toBe(2450);
+  });
+  it("uses a 70 kg base for an invalid profile weight", () => {
+    expect(dailyHydration({ weightKg: -10 }).baseMl).toBe(2450);
+    expect(dailyHydration({ weightKg: NaN }).baseMl).toBe(2450);
+  });
   it("uses body weight alone on a rest day", () => {
     expect(dailyHydration({ weightKg: 70 }).liters).toBe(2.5);
   });
