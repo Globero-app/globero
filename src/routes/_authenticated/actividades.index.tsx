@@ -109,15 +109,16 @@ function ActividadesPage() {
       {!canView && (acts.data?.length ?? 0) > 0 &&
       <div className="bg-surface border rounded-lg p-4 text-sm text-muted-foreground">{tr("Conecta Intervals.icu o Strava desde Ajustes para poder ver tus actividades.")} <Link to="/ajustes" className="text-primary underline">{tr("Ir a Ajustes")}</Link></div>}
 
-      <div className="space-y-2">
-        <h2 className="font-display text-lg font-bold uppercase mb-2">{tr("Últimas 20 actividades")}</h2>
+      <div>
+        <h2 className="font-display text-lg font-bold uppercase mb-3">{tr("Últimas 20 actividades")}</h2>
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
         {(acts.data ?? []).map((a) =>
         <Link
           key={a.id}
           to="/actividades/$id"
           params={{ id: String(a.id) }}
           onClick={blockClick}
-          className="bg-surface border rounded-lg p-4 flex items-center justify-between hover:border-primary/40 transition">
+          className="bg-surface border rounded-2xl p-4 flex flex-col gap-3 hover:border-primary/40 transition">
           
             <div className="min-w-0">
               <p className="font-semibold truncate">{a.name}</p>
@@ -125,10 +126,10 @@ function ActividadesPage() {
                 {a.start_date && format(new Date(a.start_date), "d MMM yyyy · HH:mm", { locale: ({ es, ca, fr, en: enGB, de } as const)[activeLang()] })} · {a.type}
               </p>
             </div>
-            <div className="flex items-center gap-6 text-xs">
-              <div className="text-right"><p className="text-muted-foreground">{tr("Distancia")}</p><p className="font-semibold">{((a.distance ?? 0) / 1000).toFixed(1)}{tr("km")}</p></div>
-              <div className="text-right hidden md:block"><p className="text-muted-foreground">{tr("Desnivel")}</p><p className="font-semibold">+{Math.round(a.total_elevation_gain ?? 0)}{tr("m")}</p></div>
-              <div className="text-right hidden md:block"><p className="text-muted-foreground">{tr("Carga")}</p><p className="font-semibold">{a.icu_training_load ?? "—"}</p></div>
+            <div className="flex items-end justify-between gap-4 border-t border-border pt-3 text-xs">
+              <div><p className="text-muted-foreground">{tr("Distancia")}</p><p className="font-semibold">{((a.distance ?? 0) / 1000).toFixed(1)}{tr("km")}</p></div>
+              <div><p className="text-muted-foreground">{tr("Desnivel")}</p><p className="font-semibold">+{Math.round(a.total_elevation_gain ?? 0)}{tr("m")}</p></div>
+              <div><p className="text-muted-foreground">{tr("Carga")}</p><p className="font-semibold">{a.icu_training_load ?? "—"}</p></div>
               {icu &&
               <a
               href={activityUrl(String(a.id), icu, strava) ?? undefined}
@@ -143,6 +144,7 @@ function ActividadesPage() {
             </div>
           </Link>
         )}
+        </div>
         {acts.data?.length === 0 && <p className="text-sm text-muted-foreground">{tr("Aún no hay actividades. Pulsa \"Sincronizar\".")}</p>}
       </div>
     </div>);

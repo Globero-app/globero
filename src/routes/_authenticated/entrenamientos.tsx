@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TrainingLoadCard, ThresholdsSection } from "@/components/entrenamientos/TrainingLoadCard";
 import { WorkoutCard } from "@/components/entrenamientos/WorkoutCard";
+import { WeekZonesCard } from "@/components/entrenamientos/WeekZonesCard";
 import { WorkoutGenerator } from "@/components/entrenamientos/WorkoutGenerator";
 import { RescheduleProposals } from "@/components/entrenamientos/RescheduleProposals";
 import { quickAdjustWorkout } from "@/lib/workout-actions.functions";
@@ -89,8 +90,9 @@ function EntrenamientosPage() {
         <h1 className="font-display text-2xl sm:text-4xl font-bold uppercase tracking-tight">{t("nav.workouts")}</h1>
       </div>
 
-      <div className="grid gap-4 items-start lg:grid-cols-2 empty:hidden [&>*]:min-w-0 lg:[&>*:only-child]:col-span-2">
+      <div className="grid gap-4 items-stretch lg:grid-cols-2 empty:hidden [&>*]:min-w-0 lg:[&>*:last-child:nth-child(odd)]:col-span-2">
         <TrainingLoadCard />
+        <WeekZonesCard workouts={workouts.data ?? []} refs={{ ftp, lthr, maxHr }} />
         <ThresholdsSection />
       </div>
 

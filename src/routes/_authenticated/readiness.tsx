@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { saveReadiness, getRecentReadiness, discardTodayWorkout } from "@/lib/readiness.functions";
 import { Gauge, Trash2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
+import { Donut } from "@/components/ui/donut";
 
 export const Route = createFileRoute("/_authenticated/readiness")({
   validateSearch: (s: Record<string, unknown>) => ({
@@ -84,7 +85,7 @@ function ReadinessPage() {
   const todayEntry = (recentQ.data ?? []).find((e: any) => e.entry_date === today);
 
   return (
-    <div className="space-y-8 max-w-2xl">
+    <div className="space-y-6">
       <div>
         <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-muted-foreground">{tr("Readiness diario")}</p>
         <h1 className="font-display text-4xl font-bold uppercase tracking-tight">{tr("¿Cómo te encuentras hoy?")}</h1>
@@ -93,7 +94,8 @@ function ReadinessPage() {
         </p>
       </div>
 
-      <div className="bg-surface border rounded-xl p-5 space-y-4">
+      <div className="grid gap-4 items-start lg:grid-cols-3 [&>*]:min-w-0">
+      <div className="lg:col-span-2 bg-surface border rounded-2xl p-5 space-y-4">
         <div className="flex items-center gap-3">
           <Gauge className="size-8 text-primary" />
           <div>
@@ -134,6 +136,20 @@ function ReadinessPage() {
           
           {busy ? "Procesando con la IA…" : "Enviar y ajustar el entreno de hoy"}
         </button>
+      </div>
+
+      <div className="space-y-4">
+      <div className="bg-surface border rounded-2xl p-5 flex items-center gap-4">
+        <Donut size={104} stroke={11} gradient total={5} segments={todayEntry ? [{ value: todayEntry.score }] : []}>
+          <span>
+            <span className="block font-display text-3xl font-bold leading-none">{todayEntry ? todayEntry.score : "–"}</span>
+            <span className="block text-[11px] text-muted-foreground">/ 5</span>
+          </span>
+        </Donut>
+        <div className="min-w-0">
+          <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">{tr("Readiness de hoy")}</p>
+          <p className="mt-1 font-display text-lg font-bold leading-tight">{todayEntry ? tr(OPTIONS.find((o) => o.score === todayEntry.score)?.label ?? "") : tr("Sin registrar")}</p>
+        </div>
       </div>
 
       {result &&
@@ -181,6 +197,8 @@ function ReadinessPage() {
           )}
           </ul>
         }
+      </div>
+      </div>
       </div>
     </div>);
 

@@ -1,2 +1,3 @@
 - Every meal-generating prompt (weekly plan, swap, Telegram) includes INGREDIENT_WEIGHT_RULE from `nutrition-rules.ts`: raw-weight labels and kcal summed from ingredients must not diverge.
 - Client-generated file downloads go through `file-download.ts`: generic binary MIME in browsers (Chrome Android keeps unknown extensions), Documents/Globero with share fallback in native Capacitor.
+- Dish photos are a fixed CDN set chosen by `meal-photo-rules.ts` keywords (name, then ingredients, then meal slot); never generate an image per recipe. Weekly zone time (`zone-time.ts`) and the daily fluid target (`hydration.ts`) are pure, tested, read-only derivations that store nothing.

@@ -135,13 +135,13 @@ function AjustesPage() {
   };
 
   const Row = ({ icon: Icon, label, onClick, to, danger }: { icon: any; label: string; onClick?: () => void; to?: string; danger?: boolean }) => {
-    const cls = `flex w-full min-w-0 items-center gap-4 px-5 py-4 text-left hover:bg-secondary/60 ${danger ? "text-destructive" : ""}`;
-    const inner = (<><Icon className="size-5 shrink-0" /><span className="min-w-0 flex-1 truncate text-base">{label}</span>{!danger && <ChevronRight className="size-5 shrink-0 text-muted-foreground" />}</>);
+    const cls = `flex min-h-24 w-full min-w-0 flex-col justify-between gap-3 rounded-2xl border bg-surface p-4 text-left transition-colors hover:border-primary/50 ${danger ? "text-destructive" : ""}`;
+    const inner = (<><Icon className={`size-6 shrink-0 ${danger ? "" : "text-primary"}`} /><span className="flex w-full min-w-0 items-center gap-2"><span className="min-w-0 flex-1 truncate text-base font-semibold">{label}</span>{!danger && <ChevronRight className="size-5 shrink-0 text-muted-foreground" />}</span></>);
     return to ? <Link to={to as any} className={cls}>{inner}</Link> : <button type="button" onClick={onClick} className={cls}>{inner}</button>;
   };
 
   return (
-    <div className="w-full min-w-0 max-w-2xl space-y-6">
+    <div className={`w-full min-w-0 space-y-6 ${view === "menu" || view === "conexiones" ? "max-w-5xl" : "max-w-2xl"}`}>
       <div className="flex min-w-0 items-center gap-3">
         {view !== "menu" && <button type="button" onClick={() => setView("menu")} aria-label={tr("Volver")} className="p-2 -ml-2 rounded-md hover:bg-secondary shrink-0"><ArrowLeft className="size-5" /></button>}
         <h1 className="font-display text-3xl font-bold uppercase tracking-tight truncate">{titles[view]}</h1>
@@ -149,9 +149,9 @@ function AjustesPage() {
 
       {view === "menu" && (
         <>
-          <div className="rounded-2xl bg-muted divide-y divide-border overflow-hidden">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 [&>*]:min-w-0 [&>*:first-child]:col-span-2 sm:[&>*:first-child]:col-span-1">
             <Row icon={User} label={tr("Cuenta")} to="/perfil" />
-            <Link to="/perfil" search={{ tab: "subscription" }} className="flex w-full min-w-0 items-center gap-4 px-5 py-4 text-left hover:bg-secondary/60"><CreditCard className="size-5 shrink-0" /><span className="min-w-0 flex-1 truncate text-base">Suscripción</span><ChevronRight className="size-5 shrink-0 text-muted-foreground" /></Link>
+            <Link to="/perfil" search={{ tab: "subscription" }} className="flex min-h-24 w-full min-w-0 flex-col justify-between gap-3 rounded-2xl border bg-surface p-4 text-left transition-colors hover:border-primary/50"><CreditCard className="size-6 shrink-0 text-primary" /><span className="flex w-full min-w-0 items-center gap-2"><span className="min-w-0 flex-1 truncate text-base font-semibold">Suscripción</span><ChevronRight className="size-5 shrink-0 text-muted-foreground" /></span></Link>
             <Row icon={Link2} label={tr("Conexiones")} onClick={() => setView("conexiones")} />
             <Row icon={Bell} label={tr("Notificaciones")} onClick={() => setView("notificaciones")} />
             <Row icon={SlidersHorizontal} label={tr("Aplicación")} onClick={() => setView("aplicacion")} />
@@ -163,7 +163,7 @@ function AjustesPage() {
       )}
 
       {view === "conexiones" && (
-        <div className="space-y-4">
+        <div className="grid gap-4 items-start md:grid-cols-2 [&>*]:min-w-0">
           <ConnCard name="Garmin Connect" logo={garminLogo.url} desc={tr("Envía entrenamientos a tu Garmin y recibe tus actividades.")} connected={!!profileQ.data?.garmin_access_token}><GarminConnection profile={profileQ.data} /></ConnCard>
           <ConnCard name="Wahoo" logo={wahooLogo.url} desc={tr("Sincroniza entrenamientos y actividades con tu Wahoo ELEMNT.")} connected={!!profileQ.data?.wahoo_access_token}><WahooConnection profile={profileQ.data} /></ConnCard>
           <ConnCard name="Hammerhead" logo={hammerheadLogo.url} desc={tr("Sincroniza entrenamientos y actividades con tu Karoo.")} connected={!!profileQ.data?.hammerhead_access_token}><HammerheadConnection profile={profileQ.data} /></ConnCard>
@@ -248,7 +248,7 @@ function AjustesPage() {
 
 function ConnCard({ name, logo, desc, connected, children }: { name: string; logo?: string; desc: string; connected: boolean; children: ReactNode }) {
   return (
-    <div className="rounded-2xl bg-muted p-4 sm:p-5 space-y-3 min-w-0">
+    <div className="rounded-2xl border bg-surface p-4 sm:p-5 space-y-3 min-w-0">
       <div className="flex min-w-0 items-center gap-3">
         <div className="size-11 shrink-0 rounded-xl bg-background border border-border grid place-items-center overflow-hidden">
           {logo

@@ -7,6 +7,10 @@ import { discardTodayWorkout, saveReadiness } from "@/lib/readiness.functions";
 import { HeartPulse, UtensilsCrossed, Check, Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+import { Donut } from "@/components/ui/donut";
+import { activeLang } from "@/lib/i18n";
+import { dayMacros, madridToday, useTodayMenu } from "@/lib/use-today-menu";
 
 const LABELS: Record<number, string> = {
   1: "Nada preparado",
@@ -16,17 +20,8 @@ const LABELS: Record<number, string> = {
   5: "Dar lo máximo"
 };
 
-function madridToday(): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Madrid",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit"
-  }).format(new Date());
-}
-
 /** Bloque "hoy": readiness en un toque + menú del día, sin salir del panel. */
-export function TodayPanel() {
+export function TodayPanel({ extra }: { extra?: ReactNode }) {
   const { user } = useAuth();
   const qc = useQueryClient();
   const today = madridToday();
@@ -48,26 +43,7 @@ export function TodayPanel() {
     enabled: !!user
   });
 
-  const menu = useQuery({
-    queryKey: ["menu-today", user?.id, today],
-    queryFn: async () => {
-      // Lunes de la semana en curso (Madrid): sólo cuenta un plan activo para esta semana.
-      const now = new Date();
-      const madrid = new Date(now.toLocaleString("en-US", { timeZone: "Europe/Madrid" }));
-      const dow = madrid.getDay();
-      madrid.setDate(madrid.getDate() + (dow === 0 ? -6 : 1 - dow));
-      const weekStart = `${madrid.getFullYear()}-${String(madrid.getMonth() + 1).padStart(2, "0")}-${String(madrid.getDate()).padStart(2, "0")}`;
-      const { data } = await supabase.
-      from("weekly_nutrition_plans").
-      select("plan, week_start").
-      eq("user_id", user!.id).
-      eq("week_start", weekStart).
-      maybeSingle();
-      const dias: any[] = (data?.plan as any)?.dias as any[] ?? [];
-      return { hasPlan: !!data, day: dias.find((d) => d.fecha === today) ?? null };
-    },
-    enabled: !!user
-  });
+  const menu = useTodayMenu();
 
   const m = useMutation({
     mutationFn: (score: number) => save({ data: { score, note: null } }),
@@ -94,11 +70,14 @@ export function TodayPanel() {
     onError: (e: Error) => toast.error(e.message)
   });
 
+  const macros = menu.data?.day ? dayMacros(menu.data.day) : null;
+  const hasMenu = !!menu.data?.hasPlan;
+
   return (
-    <div className={`grid gap-4 ${menu.data?.hasPlan ? "lg:grid-cols-2" : ""}`}>
-      <div className="bg-surface border rounded-xl p-5">
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-4 [&>*]:min-w-0">
+      <div className="col-span-2 lg:col-span-1 bg-surface border rounded-2xl p-5" data-testid="readiness-card">
         <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-muted-foreground flex items-center gap-2">
-          <HeartPulse className="size-3.5 text-primary" /> {tr("Readiness de hoy")} 
+          <HeartPulse className="size-3.5 text-primary" /> {tr("Readiness de hoy")}
         </p>
         {pendingDeletionId ?
         <div className="mt-3 space-y-3">
@@ -109,80 +88,92 @@ export function TodayPanel() {
               disabled={remove.isPending}
               onClick={() => remove.mutate(pendingDeletionId)}
               className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-destructive text-destructive-foreground text-xs font-semibold disabled:opacity-50">
-              
-                {remove.isPending ? <Loader2 className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />} {tr("Eliminar entrenamiento")} 
-
-            </button>
+                {remove.isPending ? <Loader2 className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />} {tr("Eliminar entrenamiento")}
+              </button>
               <button
               type="button"
               disabled={remove.isPending}
               onClick={() => setPendingDeletionId(null)}
-              className="px-3 py-2 rounded-lg border text-xs font-semibold"> {tr("Mantenerlo")} 
-
-
-            </button>
+              className="px-3 py-2 rounded-lg border text-xs font-semibold"> {tr("Mantenerlo")}
+              </button>
             </div>
           </div> :
         readiness.data ?
-        <div className="mt-3">
-            <p className="font-display text-2xl font-bold uppercase tracking-tight">
-              {readiness.data.score} · {LABELS[readiness.data.score] ?? ""}
-            </p>
-            {readiness.data.ai_message &&
-          <p className="text-xs text-muted-foreground mt-1.5">{readiness.data.ai_message}</p>
-          }
-            <Link to="/readiness" search={{ score: undefined }} className="text-xs text-primary font-semibold inline-flex items-center gap-1 mt-3">
-              <Check className="size-3.5" /> {tr("Ver histórico")} 
-          </Link>
+        <div className="mt-4 flex items-center gap-4">
+            <Donut size={112} stroke={11} gradient total={5} segments={[{ value: readiness.data.score }]}>
+              <span>
+                <span className="block font-display text-4xl font-bold leading-none" data-testid="readiness-score">{readiness.data.score}</span>
+                <span className="block text-[11px] text-muted-foreground">/ 5</span>
+              </span>
+            </Donut>
+            <div className="min-w-0">
+              <p className="font-display text-lg font-bold leading-tight">{tr(LABELS[readiness.data.score] ?? "")}</p>
+              {readiness.data.ai_message &&
+            <p className="text-xs text-muted-foreground mt-1.5 line-clamp-4">{readiness.data.ai_message}</p>
+            }
+              <Link to="/readiness" search={{ score: undefined }} className="text-xs text-primary font-semibold inline-flex items-center gap-1 mt-2">
+                <Check className="size-3.5" /> {tr("Ver histórico")}
+              </Link>
+            </div>
           </div> :
 
-        <>
-            <p className="text-xs text-muted-foreground mt-2">{tr("¿Cómo te encuentras? La sesión de hoy se adapta sola.")}</p>
-            <div className="flex gap-2 mt-3">
-              {[1, 2, 3, 4, 5].map((s) =>
-            <button
-              key={s}
-              disabled={m.isPending}
-              onClick={() => m.mutate(s)}
-              title={LABELS[s]}
-              className="flex-1 py-3 rounded-lg border-2 border-border hover:border-primary hover:bg-primary/10 font-display text-xl font-bold disabled:opacity-50">
-              
-                  {m.isPending ? <Loader2 className="size-4 animate-spin mx-auto" /> : s}
-                </button>
-            )}
+        <div className="mt-4 flex items-center gap-4">
+            <Donut size={112} stroke={11} total={5} segments={[]}>
+              <span>
+                <span className="block font-display text-4xl font-bold leading-none text-muted-foreground">–</span>
+                <span className="block text-[11px] text-muted-foreground">/ 5</span>
+              </span>
+            </Donut>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs text-muted-foreground">{tr("¿Cómo te encuentras? La sesión de hoy se adapta sola.")}</p>
+              <Link to="/readiness" search={{ score: undefined }} className="mt-2 inline-flex items-center justify-center rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground">
+                {tr("Registrar Readiness")}
+              </Link>
+              <div className="flex gap-1.5 mt-2">
+                {[1, 2, 3, 4, 5].map((s) =>
+              <button
+                key={s}
+                disabled={m.isPending}
+                onClick={() => m.mutate(s)}
+                title={tr(LABELS[s] ?? "")}
+                aria-label={`${tr("Readiness")} ${s}`}
+                className="flex-1 py-1.5 rounded-lg border border-border hover:border-primary hover:bg-primary/10 font-display text-sm font-bold disabled:opacity-50">
+                    {m.isPending ? <Loader2 className="size-3.5 animate-spin mx-auto" /> : s}
+                  </button>
+              )}
+              </div>
             </div>
-          </>
+          </div>
         }
       </div>
 
-      {menu.data?.hasPlan && <div className="bg-surface border rounded-xl p-5">
+      {hasMenu && <Link to="/menus" search={{ view: "menus" }} className="block bg-surface border rounded-2xl p-5 hover:border-primary/50 transition-colors" data-testid="menu-today-card">
         <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-muted-foreground flex items-center gap-2">
-          <UtensilsCrossed className="size-3.5 text-primary" /> {tr("Menú de hoy")} 
+          <UtensilsCrossed className="size-3.5 shrink-0 text-primary" /> <span className="min-w-0 flex-1 truncate">{tr("Menú de hoy")}</span>
         </p>
-        {menu.data.day ?
-        <div className="mt-3 space-y-1.5 text-sm">
-            <p className="text-xs text-muted-foreground">
-               {Math.round(menu.data.day.objetivo_calorias_kcal ?? 0)} {tr("kcal ·")} {Math.round(menu.data.day.objetivo_carbohidratos_g ?? 0)} {tr("g CH")} 
-          </p>
-            {(["desayuno", "comida", "cena"] as const).map((k) =>
-          <p key={k} className="truncate">
-                <span className="text-muted-foreground capitalize">{k}: </span>
-                {menu.data.day[k]?.nombre ?? "—"}
-              </p>
-          )}
-            <Link to="/menus" className="text-xs text-primary font-semibold inline-block pt-1"> {tr("Ver plan completo")} 
-
-          </Link>
+        {macros && menu.data?.day ?
+        <div className="mt-3">
+            <p className="font-display text-3xl font-bold leading-tight">{macros.kcal.toLocaleString(activeLang())} <span className="text-base font-semibold text-muted-foreground">kcal</span></p>
+            <p className="mt-1 text-[11px] text-muted-foreground">{macros.carbsPct}% CH · {macros.proteinPct}% PRO · {macros.fatPct}% GR</p>
+            <div className="mt-2 hidden space-y-1 text-sm sm:block">
+              {(["desayuno", "comida", "cena"] as const).map((k) =>
+            <p key={k} className="truncate">
+                  <span className="text-muted-foreground capitalize">{k}: </span>
+                  {menu.data.day[k]?.nombre ?? "—"}
+                </p>
+            )}
+            </div>
+            <span className="text-xs text-primary font-semibold inline-block pt-2">{tr("Ver plan completo")}</span>
           </div> :
 
         <div className="mt-3">
             <p className="text-sm text-muted-foreground">{tr("Aún no hay menú para hoy.")}</p>
-            <Link to="/menus" className="text-xs text-primary font-semibold inline-block mt-2"> {tr("Generar plan nutricional")} 
-
-          </Link>
+            <span className="text-xs text-primary font-semibold inline-block mt-2">{tr("Generar plan nutricional")}</span>
           </div>
         }
-      </div>}
+      </Link>}
+
+      {extra && <div className={hasMenu ? "" : "col-span-2"}>{extra}</div>}
     </div>);
 
 }

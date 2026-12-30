@@ -166,7 +166,7 @@ function CalendarioPage() {
         </header>
 
         {/* Leyenda */}
-        <div className="flex flex-wrap gap-3 text-xs">
+        <div className="flex flex-wrap gap-3 text-xs bg-surface border rounded-2xl p-3">
           {(Object.entries(KIND_STYLES) as [CalendarEvent["kind"], typeof KIND_STYLES[CalendarEvent["kind"]]][]).map(([k, s]) =>
           <span key={k} className={`inline-flex items-center gap-1.5 px-2 py-1 rounded border ${s.bg} ${s.text}`}>
               <s.icon className="size-3" /> {s.label}
@@ -176,7 +176,7 @@ function CalendarioPage() {
         </div>
 
         {/* Grid */}
-        <div className="rounded-lg border border-border bg-card overflow-hidden">
+        <div className="rounded-2xl border border-border bg-card overflow-hidden">
           <div className="grid grid-cols-7 text-xs font-medium text-muted-foreground border-b border-border">
             {["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((d) =>
             <div key={d} className="px-2 py-2 text-center">{d}</div>

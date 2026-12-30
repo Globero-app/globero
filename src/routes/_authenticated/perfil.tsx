@@ -153,10 +153,10 @@ function PerfilPage() {
       {(() => {
         const ftp = Number(profileQ.data?.ftp) || 0, w = Number(profileQ.data?.weight_kg) || 0, lthr = profileQ.data?.lthr;
         const M = ({ l, v, u }: { l: string; v: string; u?: string }) => (
-          <div className="min-w-0"><p className="text-xs text-muted-foreground truncate">{l}</p><p className="font-display text-2xl font-bold">{v}{u && <span className="ml-1 text-sm font-normal text-muted-foreground">{u}</span>}</p></div>
+          <div className="min-w-0 rounded-2xl border bg-surface p-4"><p className="text-xs text-muted-foreground truncate">{l}</p><p className="font-display text-2xl font-bold">{v}{u && <span className="ml-1 text-sm font-normal text-muted-foreground">{u}</span>}</p></div>
         );
         return (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 rounded-2xl bg-muted p-5">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <M l="FTP" v={ftp ? String(ftp) : "—"} u={ftp ? "W" : undefined} />
             <M l="W/kg" v={ftp && w ? (ftp / w).toFixed(1) : "—"} />
             <M l={tr("Peso")} v={w ? String(w) : "—"} u={w ? "kg" : undefined} />

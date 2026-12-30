@@ -15,6 +15,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { MaintenanceAlertsBanner } from "@/components/MaintenanceAlertsBanner";
 import { TodayPanel } from "@/components/TodayPanel";
 import { CoachBriefCard } from "@/components/CoachBriefCard";
+import { ConnectedDevicesCard } from "@/components/ConnectedDevicesCard";
+import { CompetitionElevation } from "@/components/CompetitionElevation";
 
 import { useEffect, useRef } from "react";
 import { useTodayPushTriggers, notifyActivitySync } from "@/lib/push-triggers";
@@ -178,7 +180,7 @@ function Dashboard() {
 
       <CoachBriefCard />
 
-      <TodayPanel />
+      <TodayPanel extra={<ConnectedDevicesCard profile={profile.data} />} />
 
       {/* Countdown + Form */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4 [&>*]:min-w-0">
@@ -186,11 +188,15 @@ function Dashboard() {
         <div className="col-span-2 lg:row-span-3 flex flex-col justify-center bg-accent text-accent-foreground border border-accent rounded-xl p-6">
               <div className="flex items-center justify-between mb-3">
                 <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-accent-foreground/60 flex items-center gap-2">
-                  <Timer className="size-3.5 text-primary" /> {tr("Cuenta atrás")} 
+                  <Timer className="size-3.5 text-primary" /> {tr("Próxima competición")} 
             </p>
                 <span className="text-[10px] font-mono uppercase tracking-widest text-primary">{format(new Date(next.date), "d MMM", { locale: ({ es, ca, fr, en: enGB, de } as const)[activeLang()] })}</span>
               </div>
-              <p className="font-display text-3xl font-bold uppercase tracking-tight truncate">{next.name}</p>
+              <Link to="/competiciones/$id" params={{ id: next.id }} className="flex min-w-0 items-center gap-2">
+                <span className="min-w-0 truncate font-display text-3xl font-bold uppercase tracking-tight">{next.name}</span>
+                <ChevronRight className="size-5 shrink-0 text-primary" />
+              </Link>
+              <p className="mt-1 text-xs text-accent-foreground/60">{next.distance_km} {tr("km")} · +{next.elevation_m} {tr("m")}</p>
               <p className="font-display text-5xl font-bold mt-2">
                 <span className="text-primary">{tr("⏱ Faltan")} {daysToNext}</span>
                 <span className="text-2xl text-accent-foreground/60 ml-2">{daysToNext === 1 ? "día" : "días"}</span>
@@ -207,6 +213,7 @@ function Dashboard() {
               <p className="text-[10px] font-mono uppercase tracking-widest text-accent-foreground/60 mt-3"> {tr("CTL proyectado el día de la cita:")} 
             <span className="text-primary">{projectedCtl.toFixed(0)}</span> {tr("(hoy")} {ctl.toFixed(0)})
               </p>
+              <CompetitionElevation id={next.id} />
             </div>
         }
 

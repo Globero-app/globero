@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Diseños bento: anillo de Readiness, menú de hoy con kcal, dispositivos conectados y altimetría en Inicio; rosquilla de zonas semanal; hidratación y fotos fijas de platos en Nutrición; cuadrícula en Readiness, Actividades, Perfil y Ajustes. Comprobado en pantalla con datos simulados; pendiente de publicación.
+- [ ] Repasar las pantallas nuevas con una cuenta real: Supabase externo no permite abrir sesión de prueba.
+
 - [x] Informe semanal separado de la generación (`summary=1`, domingo noche) y repesca del sábado por la mañana solo para pendientes; programaciones creadas y 361 pruebas correctas. Pendiente de publicación.
 
 - [x] Cron semanal: programación real del viernes cada 10 minutos, inicio permitido a las 22:00 Madrid y margen de 5 minutos; un usuario bloqueado cede su hueco al siguiente con trabajo acotado. Suite completa: 361 pruebas correctas. Cambios del endpoint pendientes de publicación.

@@ -14,6 +14,8 @@ import { format } from "date-fns";
 import { es, ca, fr, enGB, de } from "date-fns/locale";
 import { toast } from "sonner";
 import { useCreationAccess } from "@/components/CreationAccess";
+import { NutritionToday } from "@/components/nutrition/NutritionToday";
+import { mealPhotoUrl } from "@/lib/meal-photos";
 
 export const Route = createFileRoute("/_authenticated/menus")({
   validateSearch: (search: Record<string, unknown>): { view?: "menus" | "fueling" | "mixes" } => ({
@@ -174,6 +176,8 @@ function MenusPage() {
 
   return (
     <div className="space-y-8">
+      <NutritionToday />
+
       {/* Generador semanal */}
       <div className="bg-surface border rounded-xl p-5 space-y-4">
         <h2 className="font-display text-lg font-bold uppercase">{tr("Plan nutricional semanal")}</h2>
@@ -241,7 +245,9 @@ function MenusPage() {
                     const meal = d[m.key];
                     if (!meal) return null;
                     return (
-                      <div key={m.key} className="bg-secondary rounded-lg p-3">
+                      <div key={m.key} className="bg-secondary rounded-xl overflow-hidden">
+                            <img src={mealPhotoUrl(m.key, meal.nombre, meal.ingredientes)} alt="" loading="lazy" width={720} height={540} className="h-32 w-full object-cover" />
+                            <div className="p-3">
                             <div className="flex items-center justify-between gap-2">
                               <p className="text-[9px] uppercase font-bold text-primary tracking-widest">{tr(m.label)}</p>
                               <div className="flex items-center gap-1">
@@ -258,6 +264,7 @@ function MenusPage() {
                             <p className="mt-1 text-[10px] font-mono text-muted-foreground">
                               {Math.round(meal.macros?.calorias_kcal ?? 0)} {tr("kcal · CHO")} {Math.round(meal.macros?.carbohidratos_g ?? 0)}{tr("g · P")} {Math.round(meal.macros?.proteinas_g ?? 0)}{tr("g · G")} {Math.round(meal.macros?.grasas_g ?? 0)}{tr("g")} 
                         </p>
+                            </div>
                           </div>);
 
                   })}
