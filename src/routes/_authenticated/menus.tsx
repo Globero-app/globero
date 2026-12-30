@@ -9,7 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/use-auth";
 import { generateWeeklyNutrition } from "@/lib/nutrition.functions";
 import { swapWeeklyMeal } from "@/lib/nutrition-swap.functions";
-import { ArrowLeft, ChefHat, ChevronRight, Droplets, FlaskConical, Loader2, Sparkles, RefreshCw, ThumbsUp, ThumbsDown } from "lucide-react";
+import { ArrowLeft, ChefHat, ChevronRight, Droplets, FlaskConical, Loader2, Sparkles, RefreshCw, ThumbsUp, ThumbsDown, Utensils } from "lucide-react";
 import { format } from "date-fns";
 import { es, ca, fr, enGB, de } from "date-fns/locale";
 import { toast } from "sonner";
@@ -63,14 +63,20 @@ function NutritionPage() {
   return <div className="nutrition-page relative isolate min-w-0 space-y-6">
     <div>
       {view && <Button asChild variant="ghost" size="sm" className="mb-3"><Link to="/menus" search={{ view: undefined }}><ArrowLeft />{backLabel}</Link></Button>}
-      <h1 className="font-display text-3xl font-bold uppercase">{t("nav.nutrition")}</h1>
+      <div className="flex items-center gap-4">
+        <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/15 text-primary"><Utensils className="size-6" /></div>
+        <div className="min-w-0">
+          <h1 className="font-display text-3xl font-bold tracking-tight">{t("nav.nutrition")}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{tr("Rinde más. Disfruta el camino.")}</p>
+        </div>
+      </div>
     </div>
     {!view && <NutritionToday />}
     {!view ? <div className="grid min-w-0 grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 [&>*:first-child]:col-span-2 md:[&>*:first-child]:col-span-1">
-      {options.map(({ view: target, label, icon: Icon }) => <Button key={target} asChild variant="outline" className="h-auto min-h-28 min-w-0 justify-start whitespace-normal rounded-xl bg-surface p-5 text-left hover:border-primary/50">
+      {options.map(({ view: target, label, icon: Icon }) => <Button key={target} asChild variant="outline" className="h-auto min-h-20 min-w-0 justify-start whitespace-normal rounded-2xl bg-surface/60 p-4 text-left hover:border-primary/50">
         <Link to="/menus" search={{ view: target }}>
-          <Icon className="!size-7 text-primary" />
-          <span className="min-w-0 flex-1 break-words font-display text-base font-bold">{label}</span>
+          <Icon className="!size-5 shrink-0 text-primary" />
+          <span className="min-w-0 flex-1 break-words font-display text-sm font-bold">{label}</span>
           <ChevronRight />
         </Link>
       </Button>)}

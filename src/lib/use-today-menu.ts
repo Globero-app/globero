@@ -40,7 +40,7 @@ export function useTodayMenu() {
       eq("week_start", weekStart).
       maybeSingle();
       const dias: any[] = (data?.plan as any)?.dias as any[] ?? [];
-      return { hasPlan: !!data, day: dias.find((d) => d.fecha === today) ?? null };
+      return { hasPlan: !!data, day: dias.find((d) => d.fecha === today) ?? null, days: dias, weekStart };
     },
     enabled: !!user
   });

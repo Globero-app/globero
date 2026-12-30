@@ -1,5 +1,7 @@
 /* Traducciones por frase original en castellano: [ca, fr, en, de]. */
 export const PHRASES: Record<string, [string, string, string, string]> = {
+  "Rinde más. Disfruta el camino.": ["Rendiu més. Gaudiu del camí.", "Performez mieux. Profitez du chemin.", "Perform better. Enjoy the ride.", "Leiste mehr. Genieße den Weg."],
+  "Día de la semana": ["Dia de la setmana", "Jour de la semaine", "Day of the week", "Wochentag"],
   "Más análisis": ["Més anàlisis", "Plus d’analyses", "More analysis", "Weitere Analysen"],
   "4 sem": ["4 set", "4 sem", "4 wk", "4 Wo."],
   "3 meses": ["3 mesos", "3 mois", "3 months", "3 Monate"],
