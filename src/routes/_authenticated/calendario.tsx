@@ -5,7 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { getCalendar, rescheduleWorkout, type CalendarEvent } from "@/lib/calendar.functions";
 import { downloadIcs } from "@/lib/ics";
 import {
-  ChevronLeft, ChevronRight, CalendarDays, Download, Trophy, Dumbbell, Activity, CalendarRange } from
+  ChevronLeft, ChevronRight, CalendarDays, Download, CalendarRange } from
 "lucide-react";
 import { addDays, addMonths, endOfMonth, endOfWeek, format, isSameMonth, startOfMonth, startOfWeek, isToday } from "date-fns";
 import { es, ca, fr, enGB, de } from "date-fns/locale";
@@ -14,6 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { WorkoutStatusBadge } from "@/components/entrenamientos/WorkoutStatusBadge";
 import { canActOnWorkout } from "@/lib/workout-status";
+import { MobileCalendar, KIND_STYLES } from "@/components/calendar/MobileCalendar";
 
 export const Route = createFileRoute("/_authenticated/calendario")({
   head: () => ({
@@ -31,12 +32,6 @@ export const Route = createFileRoute("/_authenticated/calendario")({
 
 type ViewMode = "month" | "week";
 
-const KIND_STYLES: Record<CalendarEvent["kind"], {bg: string;text: string;icon: typeof Trophy;label: string;}> = {
-  competition: { bg: "bg-amber-500/15 border-amber-500/40", text: "text-amber-200", icon: Trophy, label: "Competición" },
-  workout: { bg: "bg-sky-500/15 border-sky-500/40", text: "text-sky-200", icon: Dumbbell, label: "Entrenamiento" },
-  activity: { bg: "bg-emerald-500/15 border-emerald-500/40", text: "text-emerald-200", icon: Activity, label: "Actividad" }
-};
-
 function CalendarioPage() {
   const qc = useQueryClient();
   const load = useServerFn(getCalendar);
@@ -45,6 +40,8 @@ function CalendarioPage() {
   const [cursor, setCursor] = useState<Date>(new Date());
   const [view, setView] = useState<ViewMode>("month");
   const [selected, setSelected] = useState<CalendarEvent | null>(null);
+  const [selectedDay, setSelectedDay] = useState(() => format(new Date(), "yyyy-MM-dd"));
+  const [moveDate, setMoveDate] = useState("");
   const [dragOverKey, setDragOverKey] = useState<string | null>(null);
 
   const range = useMemo(() => {
@@ -116,6 +113,21 @@ function CalendarioPage() {
     return map;
   }, [q.data]);
 
+  const todayKey = format(new Date(), "yyyy-MM-dd");
+  const nextEvent = useMemo(() => (q.data ?? [])
+    .filter((event) => event.date > todayKey)
+    .sort((a, b) => a.date.localeCompare(b.date))[0] ?? null, [q.data, todayKey]);
+
+  const openEvent = (event: CalendarEvent) => {
+    setSelected(event);
+    setMoveDate(event.date);
+  };
+
+  const selectMobileDay = (day: Date) => {
+    setSelectedDay(format(day, "yyyy-MM-dd"));
+    if (view === "month" && !isSameMonth(day, cursor)) setCursor(day);
+  };
+
   const handleExport = () => {
     if (!q.data?.length) {toast.info(tr("No hay eventos en el rango"));return;}
     downloadIcs(`globero-${from}-${to}.ics`, q.data);
@@ -126,7 +138,20 @@ function CalendarioPage() {
   format(cursor, "LLLL yyyy", { locale: ({ es, ca, fr, en: enGB, de } as const)[activeLang()] }) :
   `${format(range.gridStart, "d MMM", { locale: ({ es, ca, fr, en: enGB, de } as const)[activeLang()] })} – ${format(range.gridEnd, "d MMM yyyy", { locale: ({ es, ca, fr, en: enGB, de } as const)[activeLang()] })}`;
 
-  const shift = (dir: -1 | 1) => setCursor((c) => view === "month" ? addMonths(c, dir) : addDays(c, dir * 7));
+  const shift = (dir: -1 | 1) => {
+    const next = view === "month" ? addMonths(cursor, dir) : addDays(cursor, dir * 7);
+    setCursor(next);
+    setSelectedDay(format(next, "yyyy-MM-dd"));
+  };
+  const goToday = () => {
+    const today = new Date();
+    setCursor(today);
+    setSelectedDay(format(today, "yyyy-MM-dd"));
+  };
+  const changeView = (next: ViewMode) => {
+    setView(next);
+    setCursor(new Date(`${selectedDay}T00:00:00`));
+  };
 
   return (
     <>
@@ -139,21 +164,21 @@ function CalendarioPage() {
             </h1>
             <p className="text-sm text-muted-foreground capitalize">{title}</p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex rounded-lg border border-border overflow-hidden">
               <button
-                onClick={() => setView("month")}
+                onClick={() => changeView("month")}
                 className={`px-3 py-1.5 text-xs font-medium ${view === "month" ? "bg-primary text-primary-foreground" : "hover:bg-secondary"}`}> {tr("Mes")}
               </button>
               <button
-                onClick={() => setView("week")}
+                onClick={() => changeView("week")}
                 className={`px-3 py-1.5 text-xs font-medium ${view === "week" ? "bg-primary text-primary-foreground" : "hover:bg-secondary"}`}>{tr("Semana")}
               </button>
             </div>
             <button onClick={() => shift(-1)} className="p-2 rounded-md border border-border hover:bg-secondary" aria-label={tr("Anterior")}>
               <ChevronLeft className="size-4" />
             </button>
-            <button onClick={() => setCursor(new Date())} className="px-3 py-1.5 text-xs font-medium rounded-md border border-border hover:bg-secondary flex items-center gap-1">
+            <button onClick={goToday} className="px-3 py-1.5 text-xs font-medium rounded-md border border-border hover:bg-secondary flex items-center gap-1">
               <CalendarDays className="size-3.5" /> {tr("Hoy")} 
             </button>
             <button onClick={() => shift(1)} className="p-2 rounded-md border border-border hover:bg-secondary" aria-label={tr("Siguiente")}>
@@ -166,7 +191,7 @@ function CalendarioPage() {
         </header>
 
         {/* Leyenda */}
-        <div className="flex flex-wrap gap-3 text-xs bg-surface border rounded-2xl p-3">
+        <div className="hidden md:flex flex-wrap gap-3 text-xs bg-surface border rounded-2xl p-3">
           {(Object.entries(KIND_STYLES) as [CalendarEvent["kind"], typeof KIND_STYLES[CalendarEvent["kind"]]][]).map(([k, s]) =>
           <span key={k} className={`inline-flex items-center gap-1.5 px-2 py-1 rounded border ${s.bg} ${s.text}`}>
               <s.icon className="size-3" /> {s.label}
@@ -175,8 +200,20 @@ function CalendarioPage() {
           <span className="text-muted-foreground self-center">{tr("Arrastra un entrenamiento a otro día para reprogramarlo.")}</span>
         </div>
 
-        {/* Grid */}
-        <div className="rounded-2xl border border-border bg-card overflow-hidden">
+        <MobileCalendar
+          view={view}
+          cursor={cursor}
+          days={days}
+          eventsByDate={byDate}
+          selectedDate={selectedDay}
+          nextEvent={nextEvent}
+          isLoading={q.isLoading}
+          onSelectDate={selectMobileDay}
+          onSelectEvent={openEvent}
+        />
+
+        {/* Rejilla de escritorio */}
+        <div data-testid="desktop-calendar-grid" className="hidden md:block rounded-2xl border border-border bg-card overflow-hidden">
           <div className="grid grid-cols-7 text-xs font-medium text-muted-foreground border-b border-border">
             {["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((d) =>
             <div key={d} className="px-2 py-2 text-center">{d}</div>
@@ -196,6 +233,7 @@ function CalendarioPage() {
               return (
                 <div
                   key={key}
+                  data-testid={`desktop-day-${key}`}
                   onDragOver={(e) => {e.preventDefault();setDragOverKey(key);}}
                   onDragLeave={() => setDragOverKey((k) => k === key ? null : k)}
                   onDrop={(e) => {
@@ -234,7 +272,7 @@ function CalendarioPage() {
                             ev.dataTransfer.setData("text/origin-date", e.date);
                             ev.dataTransfer.effectAllowed = "move";
                           }}
-                          onClick={() => setSelected(e)}
+                          onClick={() => openEvent(e)}
                           className={`text-left text-[11px] leading-tight px-1.5 py-1 rounded border ${skipped ? "bg-muted border-border text-muted-foreground opacity-75" : `${s.bg} ${s.text}`} truncate hover:brightness-125 ${draggable ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"}`}
                           title={e.title}>
                           
@@ -273,6 +311,32 @@ function CalendarioPage() {
               </DialogHeader>
               {selected.subtitle && <p className="text-sm text-muted-foreground">{selected.subtitle}</p>}
               {selected.status && <div className="text-xs mt-2 flex items-center gap-2">{tr("Estado:")} {selected.kind === "workout" && selected.status === "skipped" ? <WorkoutStatusBadge status={selected.status} /> : <span className="font-medium">{selected.status === "completed" ? tr("Completado") : selected.status}</span>}</div>}
+              {selected.kind === "workout" && selected.meta?.workout_id && canActOnWorkout(selected.status) && (
+                <div className="mt-4 rounded-xl border border-border bg-surface p-3">
+                  <label htmlFor="move-workout-date" className="text-xs font-medium text-muted-foreground">{tr("Nueva fecha")}</label>
+                  <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                    <input
+                      id="move-workout-date"
+                      type="date"
+                      value={moveDate}
+                      onChange={(event) => setMoveDate(event.target.value)}
+                      className="min-w-0 flex-1 rounded-md border border-border bg-background px-3 py-2 text-sm"
+                    />
+                    <button
+                      type="button"
+                      disabled={!moveDate || moveDate === selected.date || mv.isPending}
+                      onClick={() => {
+                        const workoutId = selected.meta?.workout_id;
+                        if (!workoutId || !moveDate || moveDate === selected.date) return;
+                        mv.mutate({ workout_id: workoutId, scheduled_date: moveDate }, { onSuccess: () => setSelected(null) });
+                      }}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-md bg-primary px-3 py-2 text-xs font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
+                    >
+                      <CalendarDays className="size-3.5" /> {tr(mv.isPending ? "Moviendo…" : "Mover a otro día")}
+                    </button>
+                  </div>
+                </div>
+              )}
               <div className="flex justify-end gap-2 mt-4">
                 <button
                 onClick={() => downloadIcs(`${selected.title}.ics`, [selected])}

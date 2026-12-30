@@ -15,6 +15,7 @@ export type CalendarEvent = {
   subtitle?: string;
   status?: string | null;
   meta?: { workout_id?: string; competition_id?: string; activity_id?: string };
+  metrics?: string;
 };
 
 export const getCalendar = createServerFn({ method: "GET" })
@@ -26,7 +27,7 @@ export const getCalendar = createServerFn({ method: "GET" })
     const toIso = `${data.to}T23:59:59.999Z`;
 
     const [wRes, cRes, aRes] = await Promise.all([
-      supabase.from("workouts").select("id, training_type, duration_minutes, status, plan, completed_at, created_at").eq("user_id", userId)
+      supabase.from("workouts").select("id, training_type, duration_minutes, status, plan, completed_at, created_at, planned_tss, actual_tss").eq("user_id", userId)
         .or(`and(plan->>scheduled_date.gte.${data.from},plan->>scheduled_date.lte.${data.to}),and(plan->>scheduled_date.is.null,completed_at.gte.${fromIso},completed_at.lte.${toIso}),and(plan->>scheduled_date.is.null,completed_at.is.null,created_at.gte.${fromIso},created_at.lte.${toIso})`),
       supabase.from("competitions").select("id, name, date, type, distance_km, elevation_m").eq("user_id", userId).gte("date", data.from).lte("date", data.to),
       supabase.from("intervals_activities").select("id, name, type, distance, moving_time, total_elevation_gain, start_date").eq("user_id", userId).gte("start_date", fromIso).lte("start_date", toIso),
@@ -40,6 +41,8 @@ export const getCalendar = createServerFn({ method: "GET" })
       const date = sched ?? (w.completed_at ? String(w.completed_at).slice(0, 10) : String(w.created_at).slice(0, 10));
       if (date < data.from || date > data.to) continue;
       const name = (plan.title as string) ?? (plan.name as string) ?? w.training_type ?? "Entrenamiento";
+      const tss = Number(w.actual_tss ?? w.planned_tss);
+      const metrics = [`${w.duration_minutes ?? 60} min`, Number.isFinite(tss) && tss > 0 ? `${Math.round(tss)} TSS` : null].filter(Boolean).join(" · ");
       events.push({
         id: `w-${w.id}`,
         kind: "workout",
@@ -48,6 +51,7 @@ export const getCalendar = createServerFn({ method: "GET" })
         subtitle: `${w.duration_minutes ?? 60} min · ${w.training_type ?? ""}`.trim(),
         status: w.status,
         meta: { workout_id: w.id },
+        metrics,
       });
     }
 
@@ -58,6 +62,7 @@ export const getCalendar = createServerFn({ method: "GET" })
         date: c.date as string,
         title: c.name,
         subtitle: [c.type, c.distance_km ? `${c.distance_km} km` : null, c.elevation_m ? `${c.elevation_m} m+` : null].filter(Boolean).join(" · "),
+        metrics: [c.distance_km ? `${c.distance_km} km` : null, c.elevation_m ? `${c.elevation_m} m+` : null].filter(Boolean).join(" · "),
         meta: { competition_id: c.id },
       });
     }
@@ -71,6 +76,11 @@ export const getCalendar = createServerFn({ method: "GET" })
         title: a.name ?? a.type ?? "Actividad",
         subtitle: [
           a.type,
+          a.distance ? `${(Number(a.distance) / 1000).toFixed(1)} km` : null,
+          a.moving_time ? `${Math.round(Number(a.moving_time) / 60)} min` : null,
+          a.total_elevation_gain ? `${Math.round(Number(a.total_elevation_gain))} m+` : null,
+        ].filter(Boolean).join(" · "),
+        metrics: [
           a.distance ? `${(Number(a.distance) / 1000).toFixed(1)} km` : null,
           a.moving_time ? `${Math.round(Number(a.moving_time) / 60)} min` : null,
           a.total_elevation_gain ? `${Math.round(Number(a.total_elevation_gain))} m+` : null,

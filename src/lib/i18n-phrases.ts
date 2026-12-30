@@ -1,5 +1,12 @@
 /* Traducciones por frase original en castellano: [ca, fr, en, de]. */
 export const PHRASES: Record<string, [string, string, string, string]> = {
+  "Descanso": ["Descans", "Repos", "Rest", "Ruhetag"],
+  "Sin entrenamiento": ["Sense entrenament", "Pas d’entraînement", "No workout", "Kein Training"],
+  "Mover a otro día": ["Moure a un altre dia", "Déplacer à un autre jour", "Move to another day", "Auf einen anderen Tag verschieben"],
+  "Nueva fecha": ["Nova data", "Nouvelle date", "New date", "Neues Datum"],
+  "Planificado": ["Planificat", "Planifié", "Planned", "Geplant"],
+  "Próximo": ["Proper", "Prochain", "Next", "Nächster"],
+  "Moviendo…": ["Movent…", "Déplacement…", "Moving…", "Wird verschoben…"],
   "Rinde más. Disfruta el camino.": ["Rendiu més. Gaudiu del camí.", "Performez mieux. Profitez du chemin.", "Perform better. Enjoy the ride.", "Leiste mehr. Genieße den Weg."],
   "Día de la semana": ["Dia de la setmana", "Jour de la semaine", "Day of the week", "Wochentag"],
   "Más análisis": ["Més anàlisis", "Plus d’analyses", "More analysis", "Weitere Analysen"],
