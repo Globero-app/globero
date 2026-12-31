@@ -1176,6 +1176,18 @@ export const PHRASES: Record<string, [string, string, string, string]> = {
     "Download .ZWO",
     "Download . ZWE"
   ],
+  "Descargar .zwo": [
+    "Descarregar .zwo",
+    "Télécharger .zwo",
+    "Download .zwo",
+    ".zwo herunterladen"
+  ],
+  "Descargar .fit": [
+    "Descarregar .fit",
+    "Télécharger .fit",
+    "Download .fit",
+    ".fit herunterladen"
+  ],
   "Descargar .fit (Garmin/Wahoo)": [
     "Descarrega .fit (Garmin / Wao)",
     "Télécharger .fit (Garmin / Wahoo)",
@@ -4574,6 +4586,12 @@ export const PHRASES: Record<string, [string, string, string, string]> = {
     "Voir recette",
     "See Recipe",
     "Siehe Rezept"
+  ],
+  "Ver detalle": [
+    "Veure detall",
+    "Voir le détail",
+    "View details",
+    "Details anzeigen"
   ],
   "Ver detalles": [
     "Mireu els detalls",

@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ThresholdsSection } from "@/components/entrenamientos/TrainingLoadCard";
 import { WorkoutCard } from "@/components/entrenamientos/WorkoutCard";
+import { FeaturedWorkoutCard } from "@/components/entrenamientos/FeaturedWorkoutCard";
 import { WeekZonesCard } from "@/components/entrenamientos/WeekZonesCard";
 import { WorkoutGenerator } from "@/components/entrenamientos/WorkoutGenerator";
 import { WeeklyLoadCard } from "@/components/entrenamientos/WeeklyLoadCard";
@@ -18,6 +19,7 @@ import { nextCompetitionOptions } from "@/lib/competition-target";
 import { RescheduleProposals } from "@/components/entrenamientos/RescheduleProposals";
 import { quickAdjustWorkout } from "@/lib/workout-actions.functions";
 import { useI18n, tr } from "@/lib/i18n";
+import { canActOnWorkout } from "@/lib/workout-status";
 
 export const Route = createFileRoute("/_authenticated/entrenamientos")({
   head: () => ({ meta: [
@@ -172,6 +174,9 @@ function EntrenamientosPage() {
           historial: all.filter((w: any) => !inWeek(w) && !isFuture(w)),
         };
         const list = groups[tab];
+        const today = new Date(now);
+        today.setHours(0, 0, 0, 0);
+        const nextPending = all.find((w: any) => canActOnWorkout(w.status) && refDate(w) >= today);
         return (
           <>
             <div className="flex gap-1 rounded-full border bg-surface p-1 w-full sm:w-fit overflow-x-auto" role="tablist" aria-label={t("workouts.yours")}>
@@ -193,7 +198,7 @@ function EntrenamientosPage() {
               ))}
             </div>
 
-            {!workouts.isLoading && list[0] && <div data-testid="featured-workout">{renderWorkout(list[0])}</div>}
+            {!workouts.isLoading && nextPending && <FeaturedWorkoutCard w={nextPending} ftp={ftp} refs={{ ftp, lthr, maxHr }} renderWorkout={renderWorkout} />}
 
             <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0 [&>*:only-child]:col-span-2">
               {workouts.isLoading ? <Skeleton className="h-40 w-full rounded-3xl" /> : <WeeklyLoadCard workouts={all} />}
@@ -242,7 +247,7 @@ function EntrenamientosPage() {
                   </p>
                 </div>
               )}
-              {list.length > 0 && <CompactWorkoutList key={tab} workouts={list} renderWorkout={renderWorkout} />}
+              {list.length > 0 && <CompactWorkoutList key={tab} workouts={list} renderWorkout={renderWorkout} showFullWeek={tab === "semana"} />}
             </section>
           </>
         );

@@ -28,14 +28,14 @@ function workoutDate(w: any): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-function durationLabel(minutes: unknown) {
+export function durationLabel(minutes: unknown) {
   const total = Math.max(0, Math.round(Number(minutes) || 0));
   const hours = Math.floor(total / 60);
   const rest = total % 60;
   return hours > 0 ? `${hours}h ${String(rest).padStart(2, "0")}min` : `${rest}min`;
 }
 
-function sessionTone(w: any) {
+export function sessionTone(w: any) {
   const text = `${w?.training_type ?? ""} ${w?.plan?.session_goal ?? ""} ${w?.plan?.title ?? ""}`.toLowerCase();
   if (/fuerza|neuromuscular/.test(text)) return "border-primary-glow/25 bg-primary-glow/15 text-primary-glow";
   if (/interval|umbral|vo2|tempo|sweet/.test(text)) return "border-brand/25 bg-brand/15 text-brand";
@@ -43,23 +43,48 @@ function sessionTone(w: any) {
   return "border-border bg-secondary text-secondary-foreground";
 }
 
-export function CompactWorkoutList({ workouts, renderWorkout }: {
+export function CompactWorkoutList({ workouts, renderWorkout, showFullWeek = false }: {
   workouts: any[];
   renderWorkout: (workout: any) => ReactNode;
+  showFullWeek?: boolean;
 }) {
   const [expanded, setExpanded] = useState<string | null>(null);
+  const rows: Array<{ w: any | null; date: Date | null; key: string }> = showFullWeek
+    ? Array.from({ length: 7 }, (_, index) => {
+        const [from] = currentWeekRange();
+        const date = new Date(from);
+        date.setDate(from.getDate() + index);
+        const dayWorkouts = workouts.filter((w) => {
+          const d = workoutDate(w);
+          return d && d.getFullYear() === date.getFullYear() && d.getMonth() === date.getMonth() && d.getDate() === date.getDate();
+        });
+        return dayWorkouts.length > 0
+          ? dayWorkouts.map((w) => ({ w, date, key: String(w.id) }))
+          : [{ w: null, date, key: `rest-${date.toISOString()}` }];
+      }).flat()
+    : workouts.map((w) => ({ w, date: workoutDate(w), key: String(w.id) }));
 
   return (
     <ul className="overflow-hidden rounded-3xl border bg-surface divide-y divide-border" data-testid="compact-workout-list">
-      {workouts.map((w) => {
+      {rows.map(({ w, date, key }) => {
+        if (!w) {
+          return (
+            <li key={key} className="grid grid-cols-[2.5rem_3.5rem_minmax(0,1fr)_auto_auto] items-center gap-2 px-3 py-3 sm:grid-cols-[3rem_4.5rem_minmax(0,1fr)_auto_auto] sm:px-4">
+              <span className="font-display text-sm font-bold capitalize">{date ? format(date, "EEE", { locale: locale() }) : "—"}</span>
+              <span className="whitespace-nowrap text-xs text-muted-foreground">{date ? format(date, "d MMM", { locale: locale() }) : "—"}</span>
+              <span className="min-w-0 truncate rounded-full border border-border bg-secondary px-2.5 py-1 text-center text-[11px] font-semibold text-secondary-foreground">{tr("Descanso")}</span>
+              <span className="text-xs text-muted-foreground">—</span>
+              <span className="text-center text-muted-foreground" aria-label={tr("Descanso")}>—</span>
+            </li>
+          );
+        }
         const id = String(w.id);
         const open = expanded === id;
-        const date = workoutDate(w);
         const label = String(w?.plan?.title ?? w?.plan?.name ?? w?.training_type ?? tr("Entrenamiento"));
         const skipped = w.status === "skipped";
         const completed = w.status === "completed";
         return (
-          <li key={id} className={skipped ? "opacity-70" : ""}>
+          <li key={key} className={skipped ? "opacity-70" : ""}>
             <button
               type="button"
               className="grid w-full grid-cols-[2.5rem_3.5rem_minmax(0,1fr)_auto_auto] items-center gap-2 px-3 py-3 text-left transition hover:bg-secondary/50 sm:grid-cols-[3rem_4.5rem_minmax(0,1fr)_auto_auto] sm:px-4"
