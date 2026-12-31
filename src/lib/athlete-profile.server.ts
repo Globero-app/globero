@@ -256,7 +256,12 @@ export async function refreshAthleteProfile(supabase: any, userId: string, profi
   };
 
   try {
-    await supabase.from("athlete_profile").upsert(row, { onConflict: "user_id" });
+    // Las lecturas anteriores siguen sujetas al propietario; solo este resultado calculado usa privilegios.
+    const { data: activeProfile } = await supabase.from("profiles").select("id").eq("id", userId).is("deactivated_at", null).maybeSingle();
+    if (!activeProfile) throw new Error("Account is inactive");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("athlete_profile").upsert(row, { onConflict: "user_id" });
+    if (error) throw error;
   } catch (e) {
     console.warn("[athlete-profile] upsert failed", e);
   }

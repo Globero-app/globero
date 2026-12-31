@@ -25,7 +25,7 @@ const PROFILE_COLS =
   "id,ftp,lthr,max_hr,intervals_athlete_id,intervals_api_key,intervals_oauth,wahoo_user_id,wahoo_access_token,wahoo_refresh_token,wahoo_token_expires_at,garmin_user_id,garmin_access_token,garmin_refresh_token,garmin_token_expires_at,hammerhead_user_id,hammerhead_access_token,hammerhead_refresh_token,hammerhead_token_expires_at";
 
 async function loadProfile(supabase: any, userId: string) {
-  const { data } = await supabase.from("profiles").select(PROFILE_COLS).eq("id", userId).maybeSingle();
+  const { data } = await supabase.from("profiles").select(PROFILE_COLS).eq("id", userId).is("deactivated_at", null).maybeSingle();
   return data as any;
 }
 
@@ -506,18 +506,18 @@ export async function pullHammerheadActivities(supabase: any, userId: string, ac
 
 /** Guarda actividades de Garmin (desde webhook ping). Ignora si hay Intervals.icu. */
 export async function storeGarminActivities(supabase: any, garminUserId: string, acts: any[]) {
-  const { data: profile } = await supabase.from("profiles").select(PROFILE_COLS).eq("garmin_user_id", garminUserId).maybeSingle();
+  const { data: profile } = await supabase.from("profiles").select(PROFILE_COLS).eq("garmin_user_id", garminUserId).is("deactivated_at", null).maybeSingle();
   if (!profile || credsFromProfile(profile)) return 0;
   const { filterDuplicateActivities } = await import("./activity-dedupe.server");
   const rows = await filterDuplicateActivities(supabase, profile.id, acts.map((a) => garminRow(a, profile.id, refsOf(profile))).filter(Boolean));
   if (!rows.length) return 0;
-  await supabase.from("intervals_activities").upsert(rows, { onConflict: "id" });
-  return rows.length;
+  const { error } = await supabase.from("intervals_activities").upsert(rows, { onConflict: "id" });
+  return error ? 0 : rows.length;
 }
 
 /** Token válido de Garmin para un usuario de Garmin (para seguir callbacks ping). */
 export async function garminTokenFor(supabase: any, garminUserId: string): Promise<string | null> {
-  const { data: profile } = await supabase.from("profiles").select(PROFILE_COLS).eq("garmin_user_id", garminUserId).maybeSingle();
+  const { data: profile } = await supabase.from("profiles").select(PROFILE_COLS).eq("garmin_user_id", garminUserId).is("deactivated_at", null).maybeSingle();
   return profile ? refreshToken(supabase, profile, "garmin") : null;
 }
 

@@ -25,7 +25,7 @@ export async function handleWahooEvent(body: any, deps: WahooDeps) {
     return { status: 200, ok: true, refreshed: false } as const;
   }
   const p = await deps.findProfile(String(wahooUserId));
-  if (!p) return { status: 200, ok: true, ignored: true, refreshed: false } as const;
+  if (!p || p.deactivated_at) return { status: 200, ok: true, ignored: true, refreshed: false } as const;
   const stored = await deps.pullActivities(p.id);
   let refreshed = false;
   if (stored > 0) {

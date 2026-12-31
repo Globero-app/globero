@@ -18,6 +18,14 @@ export const deactivateMyAccount = createServerFn({ method: "POST" })
         intervals_oauth: false,
         intervals_refresh_token: null,
         intervals_token_expires_at: null,
+        wahoo_user_id: null,
+        wahoo_access_token: null,
+        wahoo_refresh_token: null,
+        wahoo_token_expires_at: null,
+        garmin_user_id: null,
+        garmin_access_token: null,
+        garmin_refresh_token: null,
+        garmin_token_expires_at: null,
         weekly_auto_enabled: false,
         nutrition_plan_enabled: false,
         readiness_push_enabled: false,
@@ -30,8 +38,16 @@ export const deactivateMyAccount = createServerFn({ method: "POST" })
       })
       .eq("id", userId);
     if (error) throw new Error(error.message);
-    await supabase.from("push_subscriptions").delete().eq("user_id", userId);
+    // La cuenta ya está inactiva: la limpieza verificada necesita el cliente de servidor.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    for (const table of ["push_subscriptions", "device_push_tokens"] as const) {
+      const { error: cleanupError } = await supabaseAdmin.from(table).delete().eq("user_id", userId);
+      if (cleanupError) throw new Error("No se pudo completar la baja");
+    }
+    const { error: deviceError } = await supabaseAdmin.from("garmin_devices").update({ status: "inactive" }).eq("user_id", userId);
+    if (deviceError) throw new Error("No se pudo completar la baja");
     // La baja corta también el enlace público de cualquier baliza en curso.
-    await supabase.from("safety_beacons").update({ status: "ended", ended_at: new Date().toISOString() }).eq("user_id", userId).is("ended_at", null);
+    const { error: beaconError } = await supabaseAdmin.from("safety_beacons").update({ status: "ended", ended_at: new Date().toISOString() }).eq("user_id", userId).is("ended_at", null);
+    if (beaconError) throw new Error("No se pudo completar la baja");
     return { ok: true };
   });

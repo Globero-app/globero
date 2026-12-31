@@ -20,6 +20,13 @@ describe("resolveWahooEvent", () => {
 });
 
 describe("handleWahooEvent", () => {
+  it("una cuenta dada de baja no importa ni recalcula", async () => {
+    const d = deps(2, { id: "u1", deactivated_at: "2026-12-31T00:00:00Z" });
+    const r = await handleWahooEvent({ event: "workout_summary", user: { id: 9 } }, d);
+    expect(r).toMatchObject({ ignored: true, refreshed: false });
+    expect(d.pullActivities).not.toHaveBeenCalled();
+    expect(d.refreshPmc).not.toHaveBeenCalled();
+  });
   it("recalcula PMC con actividades nuevas vía event", async () => {
     const d = deps(2);
     const r = await handleWahooEvent({ event: "workout_summary", user: { id: 9 } }, d);

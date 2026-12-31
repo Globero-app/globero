@@ -21,6 +21,8 @@ export const claimGarminCode = createServerFn({ method: "POST" })
   .inputValidator((i: { code: string }) => z.object({ code: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{6}$/) }).parse(i))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: profile } = await context.supabase.from("profiles").select("id").eq("id", context.userId).is("deactivated_at", null).maybeSingle();
+    if (!profile) return { ok: false as const, reason: "invalid" as const };
     const { data: row } = await supabaseAdmin
       .from("garmin_pairing_codes")
       .select("id, garmin_device_id, user_id, expires_at, secret_hash")

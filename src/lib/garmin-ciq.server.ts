@@ -26,7 +26,9 @@ export async function hashSecret(secret: string): Promise<string> {
 
 export async function activeDeviceUser(admin: any, deviceId: string): Promise<string | null> {
   const { data } = await admin.from("garmin_devices").select("user_id").eq("garmin_device_id", deviceId).eq("status", "active").maybeSingle();
-  return data?.user_id ?? null;
+  if (!data?.user_id) return null;
+  const { data: profile } = await admin.from("profiles").select("id").eq("id", data.user_id).is("deactivated_at", null).maybeSingle();
+  return profile?.id ?? null;
 }
 
 /** Usuario del dispositivo solo si presenta su secreto (cabecera x-device-secret). */
@@ -36,7 +38,9 @@ export async function authenticatedDeviceUser(admin: any, request: Request, devi
   const hash = await hashSecret(secret);
   const { data } = await admin.from("garmin_devices").select("user_id").eq("garmin_device_id", deviceId)
     .eq("status", "active").eq("secret_hash", hash).maybeSingle();
-  return data?.user_id ?? null;
+  if (!data?.user_id) return null;
+  const { data: profile } = await admin.from("profiles").select("id").eq("id", data.user_id).is("deactivated_at", null).maybeSingle();
+  return profile?.id ?? null;
 }
 
 const TYPE: Record<string, string> = { warmup: "warmup", cooldown: "cooldown", rest: "rest", recovery: "rest", active: "active", interval: "active" };

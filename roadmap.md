@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Seguridad seleccionada: comprobar permisos tras la baja, enlaces propios y fechas protegidas; verificar importaciones Garmin/Wahoo. Dos cambios de autenticidad de Garmin requieren confirmación; contraseñas filtradas requieren activar el ajuste en Supabase.
+
 - [x] Calculadoras de Nutrición: fondo oscuro general en Avituallamiento y Mezclas; parámetros, cantidades por bidón, totales y concentración en tarjetas de cristal para Mezclas. Seis comprobaciones con sesión simulada a 320/390/1280 px, nueve pruebas de cálculos correctas; cuenta real y publicación pendientes.
 
 - [x] Calendario móvil: Mes compacto con puntos, agenda del día y próximo evento; Semana con siete tarjetas y Descanso; «Mover a otro día» reutiliza la reprogramación y respeta las sesiones omitidas/completadas. Escritorio conserva rejilla y arrastre. Seis comprobaciones con datos simulados a 320/390 px y escritorio, 387 pruebas y compilación correctas. Cuenta real y publicación pendientes.
