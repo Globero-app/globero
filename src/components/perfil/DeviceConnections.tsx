@@ -2,7 +2,7 @@ import { tr } from "@/lib/i18n";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { CheckCircle2, Link as LinkIcon, Loader2, Unlink } from "lucide-react";
+import { CheckCircle2, ExternalLink, Link as LinkIcon, Loader2, Unlink } from "lucide-react";
 import { claimGarminCode, getGarminDevice, unlinkGarminDevice } from "@/lib/garmin-pairing.functions";
 import { createWahooAuthorizeUrl, disconnectWahoo, syncWahooZonesDebug } from "@/lib/wahoo.functions";
 import { useAuth } from "@/lib/use-auth";
@@ -167,6 +167,30 @@ function GarminPairing() {
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted-foreground">{tr("Introduce el código de 6 caracteres que aparece en la pantalla de tu Garmin.")}</p>
+      <ol data-testid="garmin-pairing-guide" className="space-y-3 rounded-2xl border border-border bg-card p-4">
+        <li className="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-3 text-sm">
+          <span className="flex size-6 items-center justify-center rounded-full bg-primary/15 text-xs font-bold text-primary">1</span>
+          <div className="min-w-0 space-y-2">
+            <p className="font-medium">{tr("Instala Globero IA en tu Garmin")}</p>
+            <a
+              href="https://apps.garmin.com/es-ES/apps/ec0082a8-a7b6-4e64-a9c2-dcc0051c0587"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex max-w-full items-center justify-center gap-2 rounded-lg border border-border bg-muted px-3 py-2 text-xs font-semibold text-foreground hover:opacity-90"
+            >
+              <ExternalLink className="size-4 shrink-0" /> {tr("Abrir en Connect IQ Store")}
+            </a>
+          </div>
+        </li>
+        <li className="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-3 text-sm">
+          <span className="flex size-6 items-center justify-center rounded-full bg-primary/15 text-xs font-bold text-primary">2</span>
+          <p className="min-w-0 self-center">{tr("Abre Globero IA en el ciclocomputador: verás un código de 6 letras y números.")}</p>
+        </li>
+        <li className="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-3 text-sm">
+          <span className="flex size-6 items-center justify-center rounded-full bg-primary/15 text-xs font-bold text-primary">3</span>
+          <p className="min-w-0 self-center">{tr("Escríbelo aquí y pulsa Vincular.")}</p>
+        </li>
+      </ol>
       <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-[12rem_minmax(0,1fr)]">
         <input
           value={code}

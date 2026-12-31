@@ -1,5 +1,9 @@
 /* Traducciones por frase original en castellano: [ca, fr, en, de]. */
 export const PHRASES: Record<string, [string, string, string, string]> = {
+  "Instala Globero IA en tu Garmin": ["Instal·la Globero IA al teu Garmin", "Installe Globero IA sur ton Garmin", "Install Globero IA on your Garmin", "Installiere Globero IA auf deinem Garmin"],
+  "Abrir en Connect IQ Store": ["Obrir a Connect IQ Store", "Ouvrir dans Connect IQ Store", "Open in Connect IQ Store", "In Connect IQ Store öffnen"],
+  "Abre Globero IA en el ciclocomputador: verás un código de 6 letras y números.": ["Obre Globero IA al ciclocomputador: hi veuràs un codi de 6 lletres i números.", "Ouvre Globero IA sur le compteur vélo : tu verras un code de 6 lettres et chiffres.", "Open Globero IA on the bike computer: you'll see a 6-character code made of letters and numbers.", "Öffne Globero IA auf dem Fahrradcomputer: Du siehst einen Code aus 6 Buchstaben und Zahlen."],
+  "Escríbelo aquí y pulsa Vincular.": ["Escriu-lo aquí i prem Vincular.", "Écris-le ici et appuie sur Vincular.", "Enter it here and press Link.", "Gib ihn hier ein und tippe auf Verknüpfen."],
   "Descanso": ["Descans", "Repos", "Rest", "Ruhetag"],
   "Sin entrenamiento": ["Sense entrenament", "Pas d’entraînement", "No workout", "Kein Training"],
   "Mover a otro día": ["Moure a un altre dia", "Déplacer à un autre jour", "Move to another day", "Auf einen anderen Tag verschieben"],
