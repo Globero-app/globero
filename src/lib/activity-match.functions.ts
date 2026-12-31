@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { actSubtitle, isActivityDismissed } from "./activity-match.helpers";
+import { canUseActivityForTraining } from "./activity-trust";
 
 export type ActivityMatch = {
   activity_id: string;
@@ -58,6 +59,7 @@ export const getActivityMatches = createServerFn({ method: "GET" })
 
     for (const a of activities) {
       const actId = String(a.id);
+      if (!canUseActivityForTraining(actId)) continue;
       if (linkedActivityIds.has(actId)) continue;
       const day = String(a.start_date).slice(0, 10);
 

@@ -1,7 +1,8 @@
 # Roadmap
 
 - [x] Seguridad seleccionada: permisos tras la baja, enlaces propios y fechas protegidas; importaciones Garmin/Wahoo bloqueadas para cuentas inactivas. Comprobaciones con permisos reales sin conservar datos de prueba; 396 pruebas correctas. Cambios de código pendientes de publicar y sin dispositivo Garmin real.
-- [ ] Autenticidad Garmin: exigir avisos verificados y excluir envíos no verificables del autocompletado; requiere confirmación para no interrumpir las importaciones actuales.
+- [x] Autenticidad Garmin: receptor cerrado sin autenticación; envíos Connect IQ excluidos de propuestas, asignación manual/automática, recuperación e informes, nuevos logros y test de umbral. Deduplicación no permite que un envío directo suprima una actividad oficial. Revisadas la finalización manual y la sincronización oficial de Intervals, que se conservan. 408 pruebas correctas y petición real sin autenticación rechazada; registros completados intactos, cambios pendientes de publicar.
+- [ ] Activar avisos oficiales Garmin: configurar un secreto compartido y comprobar que el emisor admite la autenticación exigida. No hay conexiones OAuth Garmin actuales; dispositivos vinculados conservados. Sin comprobar con Garmin real.
 - [ ] Contraseñas filtradas: requiere activar la protección manualmente en Authentication de Supabase.
 
 - [x] Calculadoras de Nutrición: fondo oscuro general en Avituallamiento y Mezclas; parámetros, cantidades por bidón, totales y concentración en tarjetas de cristal para Mezclas. Seis comprobaciones con sesión simulada a 320/390/1280 px, nueve pruebas de cálculos correctas; cuenta real y publicación pendientes.

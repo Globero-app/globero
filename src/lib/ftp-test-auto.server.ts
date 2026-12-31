@@ -3,6 +3,7 @@
    Solo servidor. */
 
 import { computeHrZones, computePowerZones, ftpFrom20Min, lthrFrom20Min } from "./zones";
+import { canUseActivityForTraining } from "./activity-trust";
 
 function best20(values: number[], time: number[]): number {
   if (!values.length) return 0;
@@ -51,7 +52,7 @@ export async function processFtpTestWorkout(
   const rawId = plan.intervals_activity_id ?? plan.strava_activity_id ?? null;
   const activityId = rawId ? String(rawId) : null;
   const basis: "power" | "hr" = plan.target_basis === "hr" ? "hr" : "power";
-  if (!activityId) return null;
+  if (!activityId || !canUseActivityForTraining(activityId)) return null;
 
   const { data: profile } = await supabase.from("profiles").select("*").eq("id", userId).maybeSingle();
   const { data: act } = await supabase

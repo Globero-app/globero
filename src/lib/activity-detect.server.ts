@@ -1,6 +1,7 @@
 /** Detección periódica de actividades nuevas y asignación al entreno/competición del día. */
 import { activitySource } from "./activity-source";
 import { isActivityDismissed } from "./activity-match.helpers";
+import { canUseActivityForTraining } from "./activity-trust";
 
 /** Bloqueo simple (lease) para que dos ejecuciones del cron no se solapen. */
 export async function acquireJobLock(admin: any, jobName: string, leaseSeconds: number): Promise<boolean> {
@@ -108,7 +109,7 @@ export async function detectAndAssign(admin: any, userId: string, todayISO: stri
   const rank = (a: any) => { const s = activitySource(a.id).toLowerCase(); return s === "strava" ? 1 : s.startsWith("intervals") ? 2 : 0; };
   const activities: any[] = [];
   const dupes = new Map<any, string[]>();
-  const valid = ((aRes.data ?? []) as any[]).filter((a) => a.type && Number(a.moving_time ?? 0) > 0)
+  const valid = ((aRes.data ?? []) as any[]).filter((a) => canUseActivityForTraining(String(a.id)) && a.type && Number(a.moving_time ?? 0) > 0)
     .sort((x, y) => rank(x) - rank(y));
   for (const a of valid) {
     const k = activities.find((p) => isSameActivity(p, a));

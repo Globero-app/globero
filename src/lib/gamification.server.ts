@@ -1,5 +1,6 @@
 /* Resumen gamificado tras completar un entrenamiento: récords de potencia de la
    temporada, cumplimiento del plan e insignias de progreso. Solo servidor. */
+import { canUseActivityForTraining } from "./activity-trust";
 
 export type SeasonRecord = { seconds: number; label: string; watts: number; previous: number | null; gain: number | null };
 export type Badge = { emoji: string; label: string; detail: string };
@@ -45,6 +46,7 @@ export async function buildGamification(
 
   const plan: any = w.plan ?? {};
   const activityId = plan.intervals_activity_id ?? plan.strava_activity_id ?? null;
+  if (activityId && !canUseActivityForTraining(String(activityId))) return null;
   const todayISO = new Date().toISOString().slice(0, 10);
   const from = seasonStart(todayISO);
 

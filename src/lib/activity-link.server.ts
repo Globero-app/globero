@@ -1,5 +1,6 @@
 /** Asignación de una actividad de Intervals.icu a un entreno o competición (compartido app + cron). */
 import { dismissActivity } from "./activity-match.helpers";
+import { requireTrainingActivity } from "./activity-trust";
 
 export async function linkWorkoutActivity(
   supabase: any,
@@ -8,6 +9,7 @@ export async function linkWorkoutActivity(
   activityId: string,
   accept: boolean,
 ): Promise<{ ok: boolean; completed: boolean }> {
+  if (accept) requireTrainingActivity(activityId);
   const { data: w, error: e1 } = await supabase
     .from("workouts")
     .select("plan, planned_tss, duration_minutes")
@@ -144,6 +146,7 @@ export async function linkCompetitionActivity(
   activityId: string,
   accept: boolean,
 ): Promise<{ ok: boolean; completed: boolean }> {
+  if (accept) requireTrainingActivity(activityId);
   const { data: c, error: e2 } = await supabase
     .from("competitions")
     .select("race_feedback")

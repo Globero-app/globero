@@ -29,6 +29,15 @@ function database(tables: Record<string, any[]>) {
 }
 
 describe("completed workout reports", () => {
+  it("no recupera envíos Connect IQ como prueba del entrenamiento", async () => {
+    const tables: Record<string, any[]> = {
+      workouts: [{ id: "w", user_id: "u", status: "completed", plan: { scheduled_date: "2026-11-08" }, duration_minutes: 60 }],
+      intervals_activities: [{ id: "garminciq_d_a", user_id: "u", start_date: "2026-11-08T08:00:00Z", moving_time: 3600 }],
+      daily_activities: [{ user_id: "u", activity_id: "garminciq_d_a", date: "2026-11-08", rpe: 8 }],
+    };
+    expect((await resolveWorkoutReportActivity(database(tables), "u", "w")).feedbackId).toBeNull();
+    expect(tables.workouts[0].plan.intervals_activity_id).toBeUndefined();
+  });
   it("allows both recovery actions without any provider ID", () => {
     expect(needsWorkoutReport("completed", {})).toBe(true);
   });

@@ -1,6 +1,7 @@
 /** Deduplicación por huella física: inicio ±2 min y duración coincidente (±2 min o 3%).
  *  Copias de Wahoo con hora desfasada: mismo día y duración casi idéntica (±30 s) dentro de ±13 h. */
 
+import { canUseActivityForTraining } from "./activity-trust";
 const START_TOL = 2 * 60_000;
 const SHIFT_TOL = 13 * 3600_000;
 
@@ -41,7 +42,8 @@ export async function filterDuplicateActivities(supabase: any, userId: string, r
   const kept: any[] = [...((data ?? []) as any[])];
   const out: any[] = [];
   for (const r of rows) {
-    const dup = kept.find((k) => String(k.id) !== String(r.id) && isSameActivity(k, r));
+    const dup = kept.find((k) => canUseActivityForTraining(String(k.id)) === canUseActivityForTraining(String(r.id))
+      && String(k.id) !== String(r.id) && isSameActivity(k, r));
     if (dup) continue;
     kept.push(r);
     out.push(r);

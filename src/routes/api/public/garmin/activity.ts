@@ -40,10 +40,7 @@ export const Route = createFileRoute("/api/public/garmin/activity")({
           const { error } = await supabaseAdmin.from("intervals_activities").upsert(rows as any, { onConflict: "id" });
           if (error) return json({ error: "save" }, 500);
         }
-        try {
-          const { detectAndAssign } = await import("@/lib/activity-detect.server");
-          await detectAndAssign(supabaseAdmin, userId, new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" }));
-        } catch (e) { console.error("[garmin ciq activity] detect", e); }
+        // El secreto verifica el dispositivo, no sus métricas: conservar la actividad sin autocompletar sesiones.
         return json({ ok: true, stored: rows.length > 0 });
       },
     },

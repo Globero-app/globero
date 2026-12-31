@@ -3,6 +3,7 @@ import { diabetesCoachContext } from "@/lib/diabetes";
    Solo servidor: no importar desde el cliente. */
 
 import { buildTrainingLoad, madridTodayISO } from "./training-load.server";
+import { canUseActivityForTraining } from "./activity-trust";
 
 function fmtMin(sec?: number | null): string | null {
   if (!sec) return null;
@@ -34,6 +35,7 @@ export async function buildWorkoutReport(
     return { text: String(plan.report.text), title: plan.title ?? plan.name ?? serverText(lang, "session") };
   }
   const rawActId = plan.strava_activity_id ?? plan.intervals_activity_id ?? null;
+  if (rawActId && !canUseActivityForTraining(String(rawActId))) return null;
   const activityId: string | null = rawActId ? String(rawActId) : null;
 
   const [{ data: profile }, { data: activity }, { data: storedDaily }] = await Promise.all([
@@ -144,7 +146,8 @@ export async function buildWorkoutReport(
     const prevIds = ((prevList ?? []) as any[])
       .map((p) => p.plan?.intervals_activity_id ?? p.plan?.strava_activity_id)
       .filter(Boolean)
-      .map(String);
+      .map(String)
+      .filter(canUseActivityForTraining);
     if (prevIds.length) {
       const { data: prevActs } = await supabase
         .from("intervals_activities")

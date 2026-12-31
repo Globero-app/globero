@@ -7,6 +7,9 @@ export const Route = createFileRoute("/api/public/garmin/webhook")({
     handlers: {
       GET: async () => new Response("ok"),
       POST: async ({ request }) => {
+        const { rejectUnauthenticatedGarminWebhook } = await import("@/lib/garmin-webhook-auth");
+        const denied = rejectUnauthenticatedGarminWebhook(request, process.env["GARMIN_WEBHOOK_SECRET"]);
+        if (denied) return denied;
         let body: any;
         try {
           body = await request.json();

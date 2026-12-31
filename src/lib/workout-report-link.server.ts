@@ -1,4 +1,5 @@
 import { chooseReportActivity, workoutReportDate } from "./workout-report.helpers";
+import { canUseActivityForTraining, requireTrainingActivity } from "./activity-trust";
 
 /** Resolve only the caller's completed workout and preserve existing feedback. */
 export async function resolveWorkoutReportActivity(supabase: any, userId: string, workoutId: string) {
@@ -10,6 +11,7 @@ export async function resolveWorkoutReportActivity(supabase: any, userId: string
   const day = workoutReportDate(workout);
   if (!day) throw new Error("El entrenamiento no tiene una fecha válida");
   let activityId = plan.strava_activity_id ?? plan.intervals_activity_id ?? null;
+  if (activityId) requireTrainingActivity(String(activityId));
   const { data: daily, error: dailyError } = await supabase.from("daily_activities")
     .select("activity_id,rpe,feel,feedback_completed,date").eq("user_id", userId).eq("date", day);
   if (dailyError) throw new Error(dailyError.message);
@@ -24,7 +26,7 @@ export async function resolveWorkoutReportActivity(supabase: any, userId: string
     if (activityError || otherError) throw new Error((activityError ?? otherError).message);
     const excluded = new Set<string>((others ?? []).flatMap((w: any) => [w.plan?.strava_activity_id, w.plan?.intervals_activity_id].filter(Boolean).map(String)));
     const activity = chooseReportActivity(activities ?? [], day, workout.duration_minutes, excluded);
-    activityId = activity?.id ?? (daily ?? []).find((d: any) => !excluded.has(d.activity_id) && !d.activity_id.startsWith("workout:"))?.activity_id ?? null;
+    activityId = activity?.id ?? (daily ?? []).find((d: any) => canUseActivityForTraining(d.activity_id) && !excluded.has(d.activity_id) && !d.activity_id.startsWith("workout:"))?.activity_id ?? null;
     if (activityId) plan.intervals_activity_id = String(activityId);
   }
   const feedbackId = activityId ? String(activityId) : null;
