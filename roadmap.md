@@ -1,6 +1,8 @@
 # Roadmap
 
-- [ ] Seguridad seleccionada: comprobar permisos tras la baja, enlaces propios y fechas protegidas; verificar importaciones Garmin/Wahoo. Dos cambios de autenticidad de Garmin requieren confirmación; contraseñas filtradas requieren activar el ajuste en Supabase.
+- [x] Seguridad seleccionada: permisos tras la baja, enlaces propios y fechas protegidas; importaciones Garmin/Wahoo bloqueadas para cuentas inactivas. Comprobaciones con permisos reales sin conservar datos de prueba; 396 pruebas correctas. Cambios de código pendientes de publicar y sin dispositivo Garmin real.
+- [ ] Autenticidad Garmin: exigir avisos verificados y excluir envíos no verificables del autocompletado; requiere confirmación para no interrumpir las importaciones actuales.
+- [ ] Contraseñas filtradas: requiere activar la protección manualmente en Authentication de Supabase.
 
 - [x] Calculadoras de Nutrición: fondo oscuro general en Avituallamiento y Mezclas; parámetros, cantidades por bidón, totales y concentración en tarjetas de cristal para Mezclas. Seis comprobaciones con sesión simulada a 320/390/1280 px, nueve pruebas de cálculos correctas; cuenta real y publicación pendientes.
 
