@@ -60,7 +60,7 @@ function NutritionPage() {
     { view: "fueling", label: fuelT("calc"), icon: Droplets },
     { view: "mixes", label: mixT(0), icon: FlaskConical },
   ] as const;
-  return <div className="nutrition-page relative isolate min-w-0 space-y-6">
+  return <div className={`${view === "fueling" || view === "mixes" ? "calculator-page" : "nutrition-page"} relative isolate min-w-0 space-y-6`}>
     <div>
       {view && <Button asChild variant="ghost" size="sm" className="mb-3"><Link to="/menus" search={{ view: undefined }}><ArrowLeft />{backLabel}</Link></Button>}
       <div className="flex items-center gap-4">

@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Calculadoras de Nutrición: fondo oscuro general en Avituallamiento y Mezclas; parámetros, cantidades por bidón, totales y concentración en tarjetas de cristal para Mezclas. Seis comprobaciones con sesión simulada a 320/390/1280 px, nueve pruebas de cálculos correctas; cuenta real y publicación pendientes.
+
 - [x] Calendario móvil: Mes compacto con puntos, agenda del día y próximo evento; Semana con siete tarjetas y Descanso; «Mover a otro día» reutiliza la reprogramación y respeta las sesiones omitidas/completadas. Escritorio conserva rejilla y arrastre. Seis comprobaciones con datos simulados a 320/390 px y escritorio, 387 pruebas y compilación correctas. Cuenta real y publicación pendientes.
 
 - [x] Menú móvil: «Más» abre el mismo menú completo que el botón superior; la pantalla de inicio ya no intercepta toques durante su animación. Verificado a 390 px con sesión simulada, menú completo visible y sin errores; cuenta real y publicación pendientes.

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { DiabetesNotice } from "@/components/nutrition/DiabetesNotice";
-import { FlaskConical } from "lucide-react";
+import { FlaskConical, Droplets, Package, Percent } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useI18n, type Lang } from "@/lib/i18n";
@@ -35,10 +35,11 @@ export function DrinkMixCalculator() {
     { label: 3, value: bottles, set: setBottles, min: 1, step: 1 },
     { label: 5, value: sodium, set: setSodium, min: 0, step: 50 },
   ];
-  return <section className="space-y-5">
-    <h2 className="font-display text-lg font-bold uppercase flex items-center gap-2"><FlaskConical className="size-5 text-primary" />{t(0)}</h2>
+  return <section className="min-w-0 space-y-5">
+    <h2 className="font-display text-xl font-bold flex items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-2xl border border-primary/20 bg-primary/10"><FlaskConical className="size-5 text-primary" /></span>{t(0)}</h2>
     <DiabetesNotice />
-    <div className="grid sm:grid-cols-2 gap-4">
+    <div className="grid min-w-0 gap-5 lg:grid-cols-2 lg:items-start">
+    <div className="grid min-w-0 gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-5">
       {fields.map((field) => <label key={field.label} className="text-sm space-y-1.5 block">
         <span>{t(field.label)}</span>
         <Input type="number" min={field.min} step={field.step} value={Number.isNaN(field.value) ? "" : field.value} onChange={(e) => field.set(e.target.value === "" ? NaN : Number(e.target.value))} />
@@ -50,19 +51,22 @@ export function DrinkMixCalculator() {
         </Select>
       </div>
     </div>
-    {!mix ? <p role="alert" className="text-sm text-destructive">{t(14)}</p> : <div aria-live="polite" className="space-y-4">
-      <div className="overflow-x-auto"><table className="w-full text-sm text-left">
-        <thead><tr className="border-b"><th className="py-3" /><th className="py-3 px-2">{t(6)}</th><th className="py-3 px-2">{t(7)}</th></tr></thead>
-        <tbody>{[
+    {!mix ? <p role="alert" className="rounded-2xl border border-destructive/30 bg-card p-5 text-sm text-destructive">{t(14)}</p> : <div aria-live="polite" className="min-w-0 space-y-4">
+      <div className="grid min-w-0 gap-3 sm:grid-cols-2">{[6, 7].map((column) => <div key={column} className="min-w-0 rounded-2xl border border-border bg-card p-4 sm:p-5">
+        <h3 className="mb-3 flex items-center gap-2 font-display font-bold">{column === 6 ? <Droplets className="size-4 shrink-0 text-primary" /> : <Package className="size-4 shrink-0 text-primary" />}{t(column)}</h3>
+        <dl className="divide-y divide-border">{[
           [t(8), `${fmt(mix.maltodextrin)} g`, `${fmt(mix.totalMaltodextrin)} g`],
           [t(9), `${fmt(mix.fructose)} g`, `${fmt(mix.totalFructose)} g`],
           [t(10), `${fmt(mix.salt)} g`, `${fmt(mix.totalSalt)} g`],
           [t(11), `${fmt(volume)} ml`, `${fmt(mix.totalWaterMl)} ml`],
-        ].map(([label, each, total]) => <tr key={label} className="border-b"><th className="py-3 font-medium">{label}</th><td className="p-2 font-mono">{each}</td><td className="p-2 font-mono">{total}</td></tr>)}</tbody>
-      </table></div>
-      <p className="text-xs text-muted-foreground">{t(12)}: {fmt(mix.concentration)}% · {t(13)}: {fmt(mix.sodiumMg)} mg</p>
-      {mix.concentration > 8 && <p className="text-sm text-muted-foreground">{t(15)}</p>}
+        ].map(([label, each, total]) => <div key={label} className="flex min-w-0 flex-wrap items-baseline justify-between gap-2 py-3 text-sm"><dt className="break-words text-muted-foreground">{label}</dt><dd className="font-mono font-semibold">{column === 6 ? each : total}</dd></div>)}</dl>
+      </div>)}</div>
+      <div className="rounded-2xl border border-primary/20 bg-card p-4">
+        <p className="flex flex-wrap items-center gap-2 text-sm"><Percent className="size-4 shrink-0 text-primary" />{t(12)}: <b>{fmt(mix.concentration)}%</b><span className="text-muted-foreground">· {t(13)}: {fmt(mix.sodiumMg)} mg</span></p>
+        {mix.concentration > 8 && <p className="mt-3 text-sm text-muted-foreground">{t(15)}</p>}
+      </div>
     </div>}
-    <p className="text-xs text-muted-foreground">{t(16)}</p>
+    </div>
+    <p className="rounded-2xl border border-border bg-card p-4 text-xs leading-relaxed text-muted-foreground">{t(16)}</p>
   </section>;
 }
